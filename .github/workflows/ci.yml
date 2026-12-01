@@ -1,0 +1,16 @@
+name: macOS build and policy tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+      - run: make CFLAGS='-O2 -Wall -Wextra -Wpedantic -Werror'
+      - run: |
+          for file in install.sh uninstall.sh awdlctl; do bash -n "$file"; done
+          ./build/awdl-manager --validate 192.168.1.1 en0 en5,en6
+          ! ./build/awdl-manager --validate 192.168.1.1 en0 en0
+          ! ./build/awdl-manager --validate not-an-ip en0 en5

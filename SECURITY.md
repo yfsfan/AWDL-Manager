@@ -1,0 +1,13 @@
+# Security model
+
+This is an experimental privileged networking tool, not a security boundary or audited product. Install only source you reviewed and built yourself; root installation inherently trusts the local source tree and compiler. Never execute an unpinned remote install script. The installer copies a locally built executable, does not fetch external code, and fails rather than silently overwriting an existing installation.
+
+- The system LaunchDaemon runs as root because interface changes require privilege. No SUID binaries, custom kernel extensions, SIP modifications, or general-purpose privileged command API.
+- The privileged program, control script, and mode file live under `/Library/PrivilegedHelperTools/io.github.awdlmanager`, root-owned and not group/world-writable. The installer checks the relevant directory POSIX permissions. macOS ACLs, local admin access and filesystem compromise are outside this simple check; review ACLs if the machine has unusual permissions.
+- The mode file must be a regular root-owned non-writable-by-others file, opened without following symlinks. Changing mode requires sudo. Writes are atomic. The daemon does not read user-writable configuration or execute arbitrary commands.
+- Only numeric IPv4 targets and validated interface tokens are accepted. Fixed absolute executables `/sbin/route` and `/sbin/ifconfig` are spawned without a shell with a minimal environment; `ifconfig` only receives `awdl0 up/down`. The route query has a bounded output and a one-second read timeout. No network upload, telemetry, update service or remote control API.
+- Unknown route/config/interface states cause no AWDL mutation in auto mode. An unknown route does not necessarily restore a previously disabled interface: use allow manually when needed.
+- Event handling is bounded and debounced; fallback checks may spawn a route query about every five seconds even while idle. Power usage is not measured. Logs record mode and interface control events, not payloads or browsing data.
+- Root persistence remains a meaningful risk. No claim of exhaustive vulnerability review or compatibility. If a privileged file is suspected compromised, stop using the program and investigate before running its uninstall script.
+
+Report reproducible security issues privately to the repository owner; omit private IPs, device addresses and secrets from public issues. The project does not yet have a dedicated security contact or audited releases.
