@@ -11,3 +11,7 @@ This is an experimental privileged networking tool, not a security boundary or a
 - Root persistence remains a meaningful risk. No claim of exhaustive vulnerability review or compatibility. If a privileged file is suspected compromised, stop using the program and investigate before running its uninstall script.
 
 Report reproducible security issues privately to the repository owner; omit private IPs, device addresses and secrets from public issues. The project does not yet have a dedicated security contact or audited releases.
+
+## v0.2 package and menu preview
+
+The menu runs as the logged-in user and invokes only fixed mode-change commands through macOS administrator authentication. The system daemon and GUI LaunchAgent have separate startup lifecycles. The package installs only to the running startup volume and refuses existing files/services; uninstall first. Package build output is not Developer ID signed or notarized; ad-hoc binary signatures are not a trust credential. The automatic router/interface probe uses public SystemConfiguration APIs and treats unknown routes conservatively. Test package install, permissions, login and uninstall on a real Mac before distribution. No unsigned package should be treated as a trusted update solely because it appears in CI.

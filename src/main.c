@@ -1,5 +1,6 @@
 /* AWDL Manager: macOS-only, root-owned launchd service. No external dependencies. */
 #include "policy.h"
+#include "discovery.h"
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -26,10 +27,14 @@ static volatile sig_atomic_t stopping=0, changed=0;
 static char *const safe_env[]={"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "LANG=C", NULL};
 static void on_signal(int s) { if(s==SIGHUP) changed=1; else stopping=1; }
 static int64_t now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t); return (int64_t)t.tv_sec*1000+t.tv_nsec/1000000; }
-static bool valid_config(const char *target,const char *wifi,const char *wired) {
+static bool valid_target(const char *target) {
     struct in_addr addr;
-    if(inet_pton(AF_INET,target,&addr)!=1 || !valid_iface(wifi)) return false;
-    uint32_t a=ntohl(addr.s_addr); if(!(a>>24) || (a>>24)==127 || (a>>24)>=224) return false;
+    if(inet_pton(AF_INET,target,&addr)!=1) return false;
+    uint32_t a=ntohl(addr.s_addr);
+    return (a>>24)!=0 && (a>>24)!=127 && (a>>24)<224;
+}
+static bool valid_config(const char *target,const char *wifi,const char *wired) {
+    if(!valid_target(target) || !valid_iface(wifi)) return false;
     if(!strcmp(wired,"-")) return true;
     if(!*wired || strlen(wired)>255 || contains_iface(wired,wifi)) return false;
     const char *p=wired;
@@ -112,14 +117,16 @@ static int open_route_socket(void) {
     return fd;
 }
 int main(int argc,char **argv) {
+    bool automatic=argc==1 || (argc==2 && !strcmp(argv[1],"--auto-detect"));
     bool validate=argc==5 && !strcmp(argv[1],"--validate");
     int i=validate?2:1;
-    if(argc!=i+3 || !valid_config(argv[i],argv[i+1],argv[i+2])) {
-        fprintf(stderr,"Usage: awdl-manager [--validate] IPv4-target wifi-interface wired-interface-list-or--\n"); return 2;
+    if(!automatic && (argc!=i+3 || !valid_config(argv[i],argv[i+1],argv[i+2]))) {
+        fprintf(stderr,"Usage: awdl-manager [--auto-detect] or [--validate] IPv4-target wifi-interface wired-interface-list-or--\n"); return 2;
     }
     if(validate) return 0;
     if(geteuid()!=0) {fprintf(stderr,"Must run as root via launchd\n");return 1;}
-    const char *target=argv[i],*wifi=argv[i+1],*wired=argv[i+2];
+    const char *target=automatic?NULL:argv[i],*wifi=automatic?NULL:argv[i+1],*wired=automatic?NULL:argv[i+2];
+    SCDynamicStoreRef store=automatic?SCDynamicStoreCreate(NULL,CFSTR("AWDLManager"),NULL,NULL):NULL;
     struct sigaction sa; memset(&sa,0,sizeof sa); sa.sa_handler=on_signal; sigemptyset(&sa.sa_mask);
     sigaction(SIGTERM,&sa,NULL);sigaction(SIGINT,&sa,NULL);sigaction(SIGHUP,&sa,NULL);
     openlog("AWDLManager",LOG_PID,LOG_DAEMON);
@@ -131,7 +138,13 @@ int main(int argc,char **argv) {
         if(pending && now-last>=MIN_INTERVAL_MS) {
             if(fd<0) fd=open_route_socket();
             mode_t_awdl mode=read_mode(); link_t link=LINK_UNKNOWN; char iface[16]; short f;
-            if(mode==MODE_AUTO && route_iface(target,iface) && interface_flags(iface,&f) && (f&IFF_UP) && (f&IFF_RUNNING)) link=classify(iface,wifi,wired);
+            if(mode==MODE_AUTO) {
+                char gateway[INET_ADDRSTRLEN];
+                if(automatic && !store) store=SCDynamicStoreCreate(NULL,CFSTR("AWDLManager"),NULL,NULL);
+                const char *probe=automatic?(discover_router(store,gateway,sizeof gateway)?gateway:NULL):target;
+                if(probe && valid_target(probe) && route_iface(probe,iface) && interface_flags(iface,&f) && (f&IFF_UP) && (f&IFF_RUNNING))
+                    link=automatic?discover_link(iface):classify(iface,wifi,wired);
+            }
             action_t action=policy(mode,link);
             if(action!=previous || mode!=previous_mode) {syslog(LOG_NOTICE,"policy: mode=%d link=%d action=%d",mode,link,action);restored=false;}
             if(interface_flags("awdl0",&f)) {
@@ -161,6 +174,7 @@ int main(int argc,char **argv) {
         } else if(r<0 && errno!=EINTR) {if(fd>=0)close(fd);fd=-1;pending=true;}
     }
     if(fd>=0) close(fd);
+    if(store) CFRelease(store);
     closelog();
     return 0;
 }

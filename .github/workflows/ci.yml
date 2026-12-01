@@ -1,5 +1,5 @@
 name: macOS build and policy tests
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,15 @@ jobs:
       - run: make test
       - run: make CFLAGS='-O2 -Wall -Wextra -Wpedantic -Werror'
       - run: |
-          for file in install.sh uninstall.sh awdlctl; do bash -n "$file"; done
+          for file in install.sh uninstall.sh awdlctl packaging/build-pkg.sh packaging/scripts/preinstall packaging/scripts/postinstall; do bash -n "$file"; done
           ./build/awdl-manager --validate 192.168.1.1 en0 en5,en6
           ! ./build/awdl-manager --validate 192.168.1.1 en0 en0
           ! ./build/awdl-manager --validate not-an-ip en0 en5
+      - name: Build and inspect universal packages
+        run: make pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AWDL-Manager-0.2.0-preview-macOS
+          path: build/dist/
+          if-no-files-found: error
+          retention-days: 30

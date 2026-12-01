@@ -19,3 +19,14 @@ Use a local terminal, not a sole remote-access path. Keep original network setti
 ## Known gaps
 
 No real macOS daemon runtime, wake, Ethernet/Thunderbolt/VPN integration, root installation or energy measurements have been completed in the initial development environment. CI is provided but not yet run. Do not label this stable until those checks pass.
+
+## v0.2 acceptance checklist
+
+- Build both architectures, validate all plists and localization files, expand both packages in CI.
+- Fresh install on startup volume, check ownership, boot daemon before login, check menu at login, quit menu and confirm daemon is still running, toggle menu startup and re-login.
+- Test physical Wi-Fi and wired routes with automatic discovery, including adapter hotplug and VPN; no mutation for unknown routes. Test missing IPv4 and unusual bridges. Record actual route and policy logs; measure CPU, RSS and child process count.
+- Test all mode changes via administrator authorization, cancellation, user without admin privileges, multiple user sessions and duplicate app launches.
+- Confirm menu localization, no unrelated traffic or file modifications. Test existing-install refusal, uninstall package and reinstall; verify launchd jobs and AWDL restoration.
+- Test sleep/wake, restart, login/logout, and latency over at least 30 minutes of normal operation. Compare with v0.1; a single CPU snapshot is not an energy measurement.
+
+v0.1 real-Mac evidence: wired/Wi-Fi switching and repeated AWDL suppression observed, daemon running without exit, one RSS snapshot ~1.33 MiB and CPU 0.0%. No v0.2 runtime or package install evidence yet.

@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+[[ $EUID == 0 && "$3" == / ]] || exit 1
+dir=/Library/PrivilegedHelperTools/io.github.awdlmanager
+daemon=/Library/LaunchDaemons/io.github.awdlmanager.plist
+agent=/Library/LaunchAgents/io.github.awdlmanager.menu.plist
+# Package payload is local and root-owned. Never execute a user's app as root.
+for p in "$dir" "$dir/awdl-manager" "$dir/awdlctl" "$dir/mode" "$daemon" "$agent"; do
+  [[ -e $p && ! -L $p && $(/usr/bin/stat -f '%u' "$p") == 0 ]] || exit 1
+  perm=$(/usr/bin/stat -f '%Lp' "$p")
+  (( (8#$perm & 022) == 0 )) || exit 1
+done
+/usr/bin/plutil -lint "$daemon" "$agent"
+/bin/launchctl enable system/io.github.awdlmanager
+if ! /bin/launchctl bootstrap system "$daemon"; then
+  /bin/launchctl bootout system/io.github.awdlmanager 2>/dev/null || true
+  /sbin/ifconfig awdl0 up 2>/dev/null || true
+  echo 'Service could not start. Use the uninstall package before retrying.' >&2
+  exit 1
+fi
+# LaunchAgent starts at subsequent GUI logins. Bootstrap for the present
+# console user as well when possible; the agent runs in that user's domain.
+uid=$(/usr/bin/stat -f '%u' /dev/console)
+if [[ $uid =~ ^[0-9]+$ ]] && (( uid >= 500 )); then
+  /bin/launchctl bootstrap "gui/$uid" "$agent" 2>/dev/null || true
+fi
+echo 'AWDL Manager installed. System service starts at boot; menu starts at login.'

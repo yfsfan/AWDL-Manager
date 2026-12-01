@@ -1,4 +1,9 @@
 # AWDL Manager（macOS）
+
+## v0.2.0 預覽版
+
+新增自動網卡辨識、原生選單列、八種語言介面、通用 PKG 建置（macOS 13+，Apple Silicon / Intel）。背景服務隨開機啟動，選單隨登入啟動，可獨立關閉。模式切換需要管理員授權。預覽包未簽署及公證；須先移除舊版。`make pkg` 在 `build/dist/` 產生安裝、移除及 SHA256 檔案。未知路由不干預。請參閱[新版完整說明](../README.md)。以下為舊版命令列相容安裝參考。
+
 **v0.1.0 實驗性原始碼預覽版。** 依據實際區域網路路由管理 AWDL，降低 Wi-Fi 遠端桌面的延遲抖動，有線連線時保留 Apple 接續互通功能。
 
 [English](../README.md) · [安全說明](../SECURITY.md) · [測試計畫](TESTING.md)

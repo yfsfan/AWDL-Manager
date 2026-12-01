@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+[[ $EUID == 0 && "$3" == / ]] || { echo 'Install on the running macOS startup volume only.' >&2; exit 1; }
+major=$(/usr/bin/sw_vers -productVersion | /usr/bin/cut -d. -f1)
+[[ $major =~ ^[0-9]+$ ]] && (( major >= 13 )) || { echo 'macOS 13 or later required.' >&2; exit 1; }
+secure_dir() {
+  [[ -d $1 && ! -L $1 ]] || return 1
+  local uid perm
+  uid=$(/usr/bin/stat -f '%u' "$1"); perm=$(/usr/bin/stat -f '%Lp' "$1")
+  [[ $uid == 0 ]] && (( (8#$perm & 022) == 0 ))
+}
+for p in /Library /Library/LaunchDaemons /Library/LaunchAgents; do
+  secure_dir "$p" || { echo "Unsafe system directory: $p" >&2; exit 1; }
+done
+base=/Library/PrivilegedHelperTools
+if [[ -e $base || -L $base ]]; then
+  secure_dir "$base" || { echo 'Unsafe PrivilegedHelperTools' >&2; exit 1; }
+fi
+for p in "$base/io.github.awdlmanager" /Library/LaunchDaemons/io.github.awdlmanager.plist /Library/LaunchAgents/io.github.awdlmanager.menu.plist "/Applications/AWDL Manager.app"; do
+  if [[ -e $p || -L $p ]]; then echo 'Existing installation found. Uninstall it first; this preview does not overwrite it.' >&2; exit 1; fi
+done
+if /bin/launchctl print system/io.github.awdlmanager >/dev/null 2>&1; then
+  echo 'Existing service found. Uninstall it first.' >&2; exit 1
+fi

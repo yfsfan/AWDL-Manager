@@ -1,4 +1,9 @@
 # AWDL Manager para macOS
+
+## Vista previa v0.2.0
+
+Detección automática de interfaces, barra de menús nativa, ocho idiomas y compilación PKG universal para macOS 13+. El servicio arranca con el sistema y el menú con la sesión (configurable por separado). Cambiar de modo requiere autorización de administrador. Vista previa sin firma ni notarización; desinstalar primero la versión antigua. `make pkg` genera archivos en `build/dist/`. Consulte [la guía actual](../README.md). Lo siguiente es una referencia de la CLI anterior.
+
 **v0.1.0 — vista previa experimental del código fuente.** Gestiona AWDL según la ruta LAN real para reducir la latencia y la variación del retardo Wi-Fi.
 
 [English](../README.md) · [Seguridad](../SECURITY.md) · [Pruebas](TESTING.md)

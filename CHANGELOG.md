@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.2.0 preview (development)
+- Automatic IPv4 gateway and physical interface discovery.
+- Native localized menu with separate login startup control; system daemon retains boot startup.
+- Universal macOS 13+ installer and uninstall package build, with checksum output and CI artifact workflow.
+- Explicit CLI installation remains supported. Existing installs must be removed first.
+- Pending macOS build and real-machine validation; not signed/notarized.
+
+## 0.1.0 preview
+- Initial event-driven C daemon, explicit interface and target configuration, CLI controls and launchd service.
+- Core build/tests passed; wired/Wi-Fi switching and repeated suppression observed on one Apple Silicon Mac.

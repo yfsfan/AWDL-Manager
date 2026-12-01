@@ -8,13 +8,17 @@ DIR="$BASE/io.github.awdlmanager"
 LABEL=io.github.awdlmanager
 PLIST="/Library/LaunchDaemons/$LABEL.plist"
 if [[ $(/usr/bin/uname -s) != Darwin ]]; then echo 'macOS required' >&2; exit 1; fi
-if [[ $EUID != 0 || $# != 3 ]]; then
-  echo 'Usage: sudo /bin/bash install.sh LAN-IPv4 Wi-Fi-interface wired-interfaces-or--' >&2; exit 2
+if [[ $EUID != 0 || ( $# != 0 && $# != 3 ) ]]; then
+  echo 'Usage: sudo /bin/bash install.sh [LAN-IPv4 Wi-Fi-interface wired-interfaces-or--]' >&2; exit 2
 fi
 cd -- "$(/usr/bin/dirname -- "$0")"
-TARGET=$1 WIFI=$2 WIRED=$3
-# Reject unsafe input before constructing XML, even if a compiled binary is substituted.
-[[ $TARGET =~ ^[0-9.]+$ && $WIFI =~ ^[a-zA-Z0-9]+$ && ( $WIRED == '-' || $WIRED =~ ^[a-zA-Z0-9]+(,[a-zA-Z0-9]+)*$ ) ]] || { echo 'Invalid configuration' >&2; exit 2; }
+# Default to automatic discovery; retain explicit configuration for unusual networks.
+ARGS_XML='<string>--auto-detect</string>'
+if (( $# == 3 )); then
+  TARGET=$1 WIFI=$2 WIRED=$3
+  [[ $TARGET =~ ^[0-9.]+$ && $WIFI =~ ^[a-zA-Z0-9]+$ && ( $WIRED == '-' || $WIRED =~ ^[a-zA-Z0-9]+(,[a-zA-Z0-9]+)*$ ) ]] || { echo 'Invalid configuration' >&2; exit 2; }
+  ARGS_XML="<string>$TARGET</string><string>$WIFI</string><string>$WIRED</string>"
+fi
 [[ -f build/awdl-manager && ! -L build/awdl-manager ]] || { echo 'Run make as a normal user first' >&2; exit 1; }
 # Check each existing privileged parent; do not change ownership/permissions of an existing directory.
 secure_dir() {
@@ -45,7 +49,7 @@ cleanup() {
 trap cleanup EXIT
 /usr/bin/install -o root -g wheel -m 755 build/awdl-manager "$DIR/awdl-manager"
 /usr/bin/install -o root -g wheel -m 755 awdlctl "$DIR/awdlctl"
-"$DIR/awdl-manager" --validate "$TARGET" "$WIFI" "$WIRED"
+if (( $# == 3 )); then "$DIR/awdl-manager" --validate "$TARGET" "$WIFI" "$WIRED"; fi
 printf 'auto\n' > "$DIR/mode"
 /bin/chmod 644 "$DIR/mode"
 cat > "$PLIST" <<PLIST_EOF
@@ -54,7 +58,7 @@ cat > "$PLIST" <<PLIST_EOF
 <plist version="1.0"><dict>
 <key>Label</key><string>$LABEL</string>
 <key>ProgramArguments</key><array>
-<string>$DIR/awdl-manager</string><string>$TARGET</string><string>$WIFI</string><string>$WIRED</string>
+<string>$DIR/awdl-manager</string>$ARGS_XML
 </array>
 <key>RunAtLoad</key><true/>
 <key>KeepAlive</key><true/>
