@@ -30,8 +30,8 @@ printf 'auto\n' > "$helper/mode"
 /usr/bin/codesign --force --sign - "$app"
 /usr/bin/codesign --verify --strict "$helper/awdl-manager"
 /usr/bin/codesign --verify --strict "$app"
-/usr/bin/lipo -verify_arch arm64 x86_64 "$helper/awdl-manager"
-/usr/bin/lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/AWDLManager"
+/usr/bin/lipo "$helper/awdl-manager" -verify_arch arm64 x86_64
+/usr/bin/lipo "$app/Contents/MacOS/AWDLManager" -verify_arch arm64 x86_64
 /usr/bin/plutil -lint "$app/Contents/Info.plist" "$root/Library/LaunchDaemons/io.github.awdlmanager.plist" "$root/Library/LaunchAgents/io.github.awdlmanager.menu.plist"
 for f in "$app"/Contents/Resources/*.lproj/Localizable.strings; do /usr/bin/plutil -lint "$f"; done
 cat > "$work/components.plist" <<'EOF'
