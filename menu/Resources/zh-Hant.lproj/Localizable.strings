@@ -13,7 +13,6 @@
 "Service: Running" = "背景服務：執行中";
 "Service: Unavailable" = "背景服務：無法使用";
 "Mode not changed" = "模式未變更";
-"Administrator approval was cancelled or the service is unavailable." = "管理員授權已取消，或背景服務無法使用。";
 "Login startup enabled" = "登入啟動已開啟";
 "Login startup disabled" = "登入啟動已關閉";
 "Applies on next login. The system service is unchanged." = "下次登入時生效，系統背景服務不受影響。";
@@ -26,3 +25,4 @@
 "Checking network…" = "正在檢查網路…";
 "Network: Wi-Fi" = "網路：Wi-Fi";
 "Network: Ethernet" = "網路：有線";
+"Only the active administrator can change modes. Check the service, or use the sudo CLI." = "僅目前登入的管理員可切換模式。請檢查背景服務，或使用 sudo 指令。";

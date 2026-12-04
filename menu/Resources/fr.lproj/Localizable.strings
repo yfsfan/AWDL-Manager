@@ -13,7 +13,6 @@
 "Service: Running" = "Service : Actif";
 "Service: Unavailable" = "Service : Indisponible";
 "Mode not changed" = "Mode non modifié";
-"Administrator approval was cancelled or the service is unavailable." = "Autorisation administrateur annulée ou service indisponible.";
 "Login startup enabled" = "Démarrage à la connexion activé";
 "Login startup disabled" = "Démarrage à la connexion désactivé";
 "Applies on next login. The system service is unchanged." = "À la prochaine connexion. Le service système reste inchangé.";
@@ -26,3 +25,4 @@
 "Checking network…" = "Vérification du réseau…";
 "Network: Wi-Fi" = "Réseau : Wi-Fi";
 "Network: Ethernet" = "Réseau : Ethernet";
+"Only the active administrator can change modes. Check the service, or use the sudo CLI." = "Seul l’administrateur actif peut changer de mode. Vérifiez le service ou utilisez la CLI avec sudo.";

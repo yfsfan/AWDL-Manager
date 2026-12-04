@@ -13,7 +13,6 @@
 "Service: Running" = "Dienst: Aktiv";
 "Service: Unavailable" = "Dienst: Nicht verfügbar";
 "Mode not changed" = "Modus nicht geändert";
-"Administrator approval was cancelled or the service is unavailable." = "Administratorfreigabe abgebrochen oder Dienst nicht verfügbar.";
 "Login startup enabled" = "Anmeldestart aktiviert";
 "Login startup disabled" = "Anmeldestart deaktiviert";
 "Applies on next login. The system service is unchanged." = "Gilt ab der nächsten Anmeldung. Der Systemdienst bleibt unverändert.";
@@ -26,3 +25,4 @@
 "Checking network…" = "Netzwerk wird geprüft…";
 "Network: Wi-Fi" = "Netzwerk: WLAN";
 "Network: Ethernet" = "Netzwerk: Ethernet";
+"Only the active administrator can change modes. Check the service, or use the sudo CLI." = "Nur der aktive Administrator kann Modi ändern. Prüfen Sie den Dienst oder verwenden Sie die sudo-CLI.";

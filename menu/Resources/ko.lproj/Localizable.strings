@@ -13,7 +13,6 @@
 "Service: Running" = "서비스: 실행 중";
 "Service: Unavailable" = "서비스: 사용할 수 없음";
 "Mode not changed" = "모드가 변경되지 않음";
-"Administrator approval was cancelled or the service is unavailable." = "관리자 승인이 취소되었거나 서비스를 사용할 수 없습니다.";
 "Login startup enabled" = "로그인 시작 활성화";
 "Login startup disabled" = "로그인 시작 비활성화";
 "Applies on next login. The system service is unchanged." = "다음 로그인부터 적용됩니다. 시스템 서비스는 그대로 유지됩니다.";
@@ -26,3 +25,4 @@
 "Checking network…" = "네트워크 확인 중…";
 "Network: Wi-Fi" = "네트워크: Wi-Fi";
 "Network: Ethernet" = "네트워크: 유선";
+"Only the active administrator can change modes. Check the service, or use the sudo CLI." = "현재 로그인한 관리자만 모드를 변경할 수 있습니다. 서비스를 확인하거나 sudo CLI를 사용하세요.";

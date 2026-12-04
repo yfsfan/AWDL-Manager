@@ -13,7 +13,6 @@
 "Service: Running" = "Service: Running";
 "Service: Unavailable" = "Service: Unavailable";
 "Mode not changed" = "Mode not changed";
-"Administrator approval was cancelled or the service is unavailable." = "Administrator approval was cancelled or the service is unavailable.";
 "Login startup enabled" = "Login startup enabled";
 "Login startup disabled" = "Login startup disabled";
 "Applies on next login. The system service is unchanged." = "Applies on next login. The system service is unchanged.";
@@ -26,3 +25,4 @@
 "Checking network…" = "Checking network…";
 "Network: Wi-Fi" = "Network: Wi-Fi";
 "Network: Ethernet" = "Network: Ethernet";
+"Only the active administrator can change modes. Check the service, or use the sudo CLI." = "Only the active administrator can change modes. Check the service, or use the sudo CLI.";

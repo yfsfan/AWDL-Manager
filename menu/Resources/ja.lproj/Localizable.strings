@@ -13,7 +13,6 @@
 "Service: Running" = "サービス：実行中";
 "Service: Unavailable" = "サービス：利用不可";
 "Mode not changed" = "モードは変更されませんでした";
-"Administrator approval was cancelled or the service is unavailable." = "管理者の承認が取り消されたか、サービスが利用できません。";
 "Login startup enabled" = "ログイン時の起動を有効化しました";
 "Login startup disabled" = "ログイン時の起動を無効化しました";
 "Applies on next login. The system service is unchanged." = "次回ログイン時に適用されます。システムサービスは変更されません。";
@@ -26,3 +25,4 @@
 "Checking network…" = "ネットワークを確認中…";
 "Network: Wi-Fi" = "ネットワーク：Wi-Fi";
 "Network: Ethernet" = "ネットワーク：有線";
+"Only the active administrator can change modes. Check the service, or use the sudo CLI." = "現在ログイン中の管理者のみモードを変更できます。サービスを確認するか sudo CLI を使用してください。";

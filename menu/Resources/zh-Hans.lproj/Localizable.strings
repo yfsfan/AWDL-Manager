@@ -13,7 +13,6 @@
 "Service: Running" = "后台服务：运行中";
 "Service: Unavailable" = "后台服务：不可用";
 "Mode not changed" = "模式未更改";
-"Administrator approval was cancelled or the service is unavailable." = "管理员授权已取消，或后台服务不可用。";
 "Login startup enabled" = "登录自启动已开启";
 "Login startup disabled" = "登录自启动已关闭";
 "Applies on next login. The system service is unchanged." = "下次登录时生效，系统后台服务不受影响。";
@@ -26,3 +25,4 @@
 "Checking network…" = "正在检查网络…";
 "Network: Wi-Fi" = "网络：Wi-Fi";
 "Network: Ethernet" = "网络：有线";
+"Only the active administrator can change modes. Check the service, or use the sudo CLI." = "仅当前登录的管理员可切换模式。请检查后台服务，或使用 sudo 命令行。";
