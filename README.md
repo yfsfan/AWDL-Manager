@@ -1,75 +1,107 @@
 # AWDL Manager for macOS
 
-**Experimental v0.1.0 — source preview.** Automatically manage Apple Wireless Direct Link (AWDL) based on the route your Mac actually uses. Intended for low-jitter Wi-Fi remote desktops, streaming and LAN services while retaining Apple Continuity when wired.
+**v0.3.0 — public preview candidate; limited real-machine testing, not a stable release.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
 
 [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md)
 
-## What it does
+## Features
 
-| Mode | Behavior |
-| --- | --- |
-| `auto` | Route to a configured IPv4 destination via Wi-Fi: suppress AWDL. Via an explicitly listed wired interface: allow AWDL and restore it once on transition. Unknown route: do not change AWDL. |
-| `block` | Detect AWDL coming up and bring it down again, regardless of route. |
-| `allow` | Restore AWDL once when entering this mode; stop suppressing it. |
-| `status` | Show saved mode, service registration and interface flags. |
+The compact borderless AW/DL monogram is the default. Solid full-opacity letters mean the AWDL interface is up; dim filled letters mean down, and AW above a centered question mark means unknown. All three use the same borderless square footprint. Open the menu or use its tooltip for exact status. Optional expanded display appends only the short mode token (auto, block, allow, or ?); the entire template shares the actual AWDL state opacity, with no redundant text or arrows. A single three-column native status strip displays network, AWDL and service state. Network inspection runs only when opening the menu and uses the same route classifiers; it is a separate live diagnostic, not a daemon acknowledgment. A native app icon is generated offline during package builds.
 
-macOS may re-enable AWDL during normal use or after sleep. This utility **reacts after activation**; it cannot stop macOS from attempting to enable AWDL or guarantee zero latency spikes. AirDrop, peer-to-peer AirPlay, Sidecar and other Continuity features may be impaired while blocked.
+- Automatic mode: suppress AWDL on a recognized Wi-Fi route, allow it on a recognized wired route, and leave it unchanged if the route is unknown.
+- Explicit Block and Allow modes; status in the menu bar.
+- Automatic IPv4 gateway and physical interface detection using macOS SystemConfiguration, with an explicit CLI configuration option.
+- Native C event-driven daemon with five-second fallback and 250 ms minimum reconciliation interval.
+- System LaunchDaemon starts at boot, before login. The optional unprivileged Swift/AppKit menu starts at GUI login; its login setting can be changed independently of the daemon.
+- English, Simplified and Traditional Chinese, Japanese, Korean, German, French and Spanish menu localization.
+- Universal Apple Silicon / Intel package build, installation and uninstallation scripts. No third-party runtime dependencies, SUID or SIP changes.
 
-The daemon listens to BSD routing/interface events, debounces checks (250 ms minimum between reconciliations), ignores route-query replies, and uses a 5-second fallback. It checks actual routes to a numeric destination, not just the default route, which may be a VPN tunnel. It does not infer that an unknown `utun` or virtual interface is Ethernet. Only specified interfaces count as wired. The route probe does not send an application-level network request. It does not prove the destination is reachable.
+AWDL is required by some AirDrop, Sidecar, peer-to-peer AirPlay and other Continuity features. Suppression can affect them. This utility reacts **after** macOS activates AWDL; it cannot prevent an activation attempt or guarantee zero latency spikes.
 
-## Requirements and installation
+## Install (preview)
 
-Target: modern macOS (Apple Silicon or Intel), Xcode Command Line Tools (`xcode-select --install` if absent), administrator access. Actual macOS version compatibility and power consumption are not yet verified. No external runtime dependencies, no SUID helper, no SIP changes. Review the source before running any command as root. Build as a normal user:
+macOS 13 or later is the build target. Actual compatibility across versions and Macs remains to be tested. Preview packages are unsigned and not notarized. Review the source and verify the build before granting administrator access. Do not disable Gatekeeper or SIP.
+
+1. Download the installer, uninstaller and checksums from [GitHub Releases](https://github.com/yfsfan/AWDL-Manager/releases) when published. Reviewed CI artifacts are also available from [Actions](https://github.com/yfsfan/AWDL-Manager/actions). Alternatively build from source as an ordinary user (Xcode Command Line Tools required only for building).
+2. For a healthy v0.2.0/v0.3.0 PKG installation with automatic discovery, install over the old version. The installer attempts to stop the current console user's installed menu safely and restart it if login startup is not disabled. Sign out other users running the menu before upgrading. The preview preserves the saved mode and leaves per-user login overrides and preferences untouched. CLI-only, disabled, custom-configured or partial installs are not supported by in-place upgrade. Back up first; initial real-machine upgrade and menu restoration have been observed on one Apple Silicon Mac, but failure recovery and other environments remain unverified.
+3. Open the installer on the startup disk, authenticate and follow Installer. If macOS blocks the unsigned package, prefer building from reviewed source rather than weakening system security.
+4. A fresh install starts in Automatic mode; an upgrade restores the previous mode. The installer attempts to start the current console user's menu if login startup is not disabled; if launchd cannot start it, open **AWDL Manager** in Applications. Menu login startup is enabled by default unless macOS or a previous per-user setting disables it. Installing v0.3 delegates the three fixed mode changes to the active console administrator; no further password should be needed. Any local process under that user identity can request the same three modes; other users are denied. See SECURITY.md.
+
+Build from the reviewed release tag when published (before publication, use the v0.3-preview branch):
+
+```sh
+git clone --branch v0.3.0 https://github.com/yfsfan/AWDL-Manager.git
+cd AWDL-Manager
+make test
+make pkg
+```
+
+Expected outputs in `build/dist/`:
+
+- `AWDL-Manager-0.3.0-preview.pkg`
+- `AWDL-Manager-Uninstall-0.3.0-preview.pkg`
+- `SHA256SUMS.txt`
+
+Check the downloaded files against the checksums. A matching checksum establishes integrity, not developer identity.
+
+## Interrupted upgrade recovery (preview)
+
+The installer backs up the old files before stopping the service. If postinstall fails, it attempts to restore them. If the payload fails before postinstall or installation is interrupted, automatic recovery cannot be guaranteed. Inspect the root-owned backup and, if complete, run:
+
+```sh
+sudo /bin/bash /Library/PrivilegedHelperTools/io.github.awdlmanager.upgrade-backup/recover-upgrade
+```
+
+Recovery restores the previous files and daemon, not Installer receipts. The backup is retained after recovery; review it before removing it or retrying. An unsafe/foreign app path or incomplete backup causes recovery to refuse. Only the supported, healthy PKG upgrade path is in scope.
+
+## How automatic mode works
+
+The daemon discovers the primary IPv4 service's router using SystemConfiguration and checks the actual route to that numeric address. It classifies recognized physical `enN` interfaces by their macOS interface type, not localized hardware labels or assumed interface numbers. If the global probe is not a recognized active physical interface (for example, a VPN owns the default route), the daemon inspects active IPv4 service state. When all eligible physical services share one numeric router, it checks the actual unscoped route to that router and accepts it only if it resolves to an eligible active physical service. Different physical gateways, missing data, tunnels, bridges or rejected routes remain unknown. No VPN-specific rules or hardcoded addresses are used. This is a route probe, not a reachability test; it sends no application-level request. IPv6-only and unusual Thunderbolt bridges may need manual control. The GUI shows the AWDL flag, saved policy and service status; it does not claim that AWDL traffic is active merely because the flag is up.
+
+CLI-only installation, without menu or package:
 
 ```sh
 make test
 make
-networksetup -listallhardwareports
-route -n get 192.168.1.1
+sudo /bin/bash install.sh
 ```
 
-Select a stable **numeric IPv4 LAN target** (for example your own gateway or a remote desktop host; not your own IP), your actual Wi-Fi interface and the actual wired interface(s). The following is an example, not universal:
+To override discovery, first inspect both wired and wireless routes. Then uninstall the prior version and use an explicit local IPv4 target and actual interface names (example only):
 
 ```sh
+networksetup -listallhardwareports
+route -n get 192.168.1.1
 sudo /bin/bash install.sh 192.168.1.1 en0 en5,en6
 ```
 
-Use `-` instead of a wired list if there is no wired interface. For Thunderbolt Ethernet, USB Ethernet or a Thunderbolt Bridge, include the interface name reported by `route -n get TARGET` when wired. Confirm route output both with and without a cable. If VPN routing changes the target route to an unlisted interface, auto leaves AWDL unchanged. A route may follow a default gateway away from home; choose a target appropriate to the intended use. In uncertain environments use manual modes.
+Use `-` for no wired interfaces. An unknown route does not automatically restore AWDL that was previously suppressed; choose Allow when needed.
 
-The installer refuses an existing installation, requires root-owned non-group/world-writable privileged directories, installs a root-owned daemon and mode control, and registers a system LaunchDaemon. No network download or dependency installation is performed by the installer. It starts in `auto`. If the install fails, inspect the output; do not relax system directory permissions to make it succeed.
+## Diagnostics
 
-## Control
+Use **Copy Diagnostics** in the menu to copy a small, on-demand status report (version, macOS, process architecture, network interface, mode, AWDL state, service state and menu login override). No raw logs, usernames, IP addresses, telemetry, or historical counters are collected. Review the report before sharing. The existing macOS unified log remains available for deeper troubleshooting.
+
+## Control and uninstall
 
 ```sh
 CTL=/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl
 "$CTL" status
-sudo "$CTL" block
-sudo "$CTL" allow
-sudo "$CTL" auto
+"$CTL" auto
+"$CTL" block
+"$CTL" allow
 ```
 
-Optional shell convenience: `alias awdlctl='/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl'` (use the full path with `sudo`). Existing manual `ifconfig` aliases do not change the daemon mode. While in `block`, manually enabling AWDL will be undone. Use `allow` first. A new mode is saved atomically and signaled to launchd; fallback reconciliation covers missed signals. The service restores AWDL only on entering an allow policy, not continuously. If it remains down, use `sudo /sbin/ifconfig awdl0 up` after choosing `allow`.
+Allow restores AWDL once on entering that policy, rather than forcing it up repeatedly. Existing direct ifconfig aliases do not change the saved mode. The menu app uses a narrow local socket via an unprivileged client and never runs as root. The sudo CLI remains available. Quit Menu leaves the daemon running; disable menu login startup to stop it launching at the next GUI login. The system daemon is independent.
 
-Logs and diagnosis:
-
-```sh
-sudo launchctl print system/io.github.awdlmanager
-log show --last 15m --predicate 'process == "awdl-manager"'
-/sbin/ifconfig awdl0 | head -n 1
-```
-
-## Uninstall / update
-
-From the reviewed source directory:
+Quit any manually opened menu instances, sign out other GUI users, then open the uninstall package (macOS Installer uses the button **Install**, but this package executes the removal script) or run from reviewed source:
 
 ```sh
 sudo /bin/bash uninstall.sh
 ```
 
-This stops the service, removes only its named installed files, and requests AWDL restoration. It does not delete arbitrary files. For an update, uninstall then rebuild and reinstall with your chosen interfaces. Do not use `curl | bash` or install unreviewed builds.
+The uninstaller stops the daemon, removes its known files and menu application, and requests AWDL restoration. User preferences and caches are not exhaustively removed or verified.
 
-## Testing and limitations
+## Validation
 
-See [TESTING.md](docs/TESTING.md) and [SECURITY.md](SECURITY.md). Policy and route-parser tests are portable; a macOS build workflow is included but its result has not been observed. The daemon, sleep/wake, real interface changes, root installation and battery usage require testing on a physical Mac before a stable release. This is a command-line preview, not a signed/notarized GUI app. No menu-bar UI yet. No guarantee against transient jitter, missed events, or OS changes.
+See [testing](docs/TESTING.md), [security](SECURITY.md) and [changelog](CHANGELOG.md). v0.1's manually configured wired/Wi-Fi policy and repeated AWDL suppression were observed working on an Apple Silicon Mac. Initial v0.3 Apple Silicon tests also cover VPN route fallback, password-free administrator changes, package upgrade, menu restoration, diagnostics, initial unauthorized caller rejection, reboot, wired sleep/wake, uninstall and reinstall. Broader authorization, sleep/wake, failure recovery and compatibility remain to be validated. Do not treat this preview as a stable, audited or notarized release.
 
-Licensed under the MIT License. No affiliation with Apple.
+MIT License. Not affiliated with Apple.

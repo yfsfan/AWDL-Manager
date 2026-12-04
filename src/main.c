@@ -1,5 +1,6 @@
 /* AWDL Manager: macOS-only, root-owned launchd service. No external dependencies. */
 #include "policy.h"
+#include "discovery.h"
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -18,6 +19,7 @@
 #include <syslog.h>
 #include <time.h>
 #include <unistd.h>
+#include "control.h"
 
 #define MODE_PATH "/Library/PrivilegedHelperTools/io.github.awdlmanager/mode"
 #define FALLBACK_MS 5000
@@ -26,10 +28,14 @@ static volatile sig_atomic_t stopping=0, changed=0;
 static char *const safe_env[]={"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "LANG=C", NULL};
 static void on_signal(int s) { if(s==SIGHUP) changed=1; else stopping=1; }
 static int64_t now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t); return (int64_t)t.tv_sec*1000+t.tv_nsec/1000000; }
-static bool valid_config(const char *target,const char *wifi,const char *wired) {
+static bool valid_target(const char *target) {
     struct in_addr addr;
-    if(inet_pton(AF_INET,target,&addr)!=1 || !valid_iface(wifi)) return false;
-    uint32_t a=ntohl(addr.s_addr); if(!(a>>24) || (a>>24)==127 || (a>>24)>=224) return false;
+    if(inet_pton(AF_INET,target,&addr)!=1) return false;
+    uint32_t a=ntohl(addr.s_addr);
+    return (a>>24)!=0 && (a>>24)!=127 && (a>>24)<224;
+}
+static bool valid_config(const char *target,const char *wifi,const char *wired) {
+    if(!valid_target(target) || !valid_iface(wifi)) return false;
     if(!strcmp(wired,"-")) return true;
     if(!*wired || strlen(wired)>255 || contains_iface(wired,wifi)) return false;
     const char *p=wired;
@@ -83,6 +89,62 @@ static bool route_iface(const char *target,char out[16]) {
     close(fds[0]); if(!eof) kill(pid,SIGKILL); int st=wait_child(pid); buf[used]=0;
     return eof && st==0 && parse_route(buf,out);
 }
+/* Keep the normal physical route path unchanged. If it fails (e.g. a VPN
+ * owns the global IPv4 route), collect a single distinct physical gateway
+ * from active service state, then query its real, unscoped route. Do not
+ * choose Ethernet merely because its cable is connected. */
+static link_t active_link(const char *iface) {
+    short f;
+    if(!interface_flags(iface,&f) || !(f&IFF_UP) || !(f&IFF_RUNNING)) return LINK_UNKNOWN;
+    return discover_link(iface);
+}
+static link_t automatic_link(SCDynamicStoreRef store,char iface[16]) {
+    char gateway[INET_ADDRSTRLEN];
+    if(discover_router(store,gateway,sizeof gateway) && valid_target(gateway) && route_iface(gateway,iface)) {
+        link_t link=active_link(iface);
+        if(link!=LINK_UNKNOWN) return link;
+    }
+    CFDictionaryRef services=discover_ipv4_services(store);
+    if(!services) return LINK_UNKNOWN;
+    /* A bounded snapshot; no network traffic, no scanning, no DNS. */
+    CFIndex count=CFDictionaryGetCount(services);
+    if(count<=0 || count>64) {CFRelease(services);return LINK_UNKNOWN;}
+    const void *values[64];
+    CFDictionaryGetKeysAndValues(services,NULL,values);
+    char candidate[16]="", eligible[64][16];
+    size_t used=0;
+    bool ambiguous=false;
+    for(CFIndex i=0;i<count;i++) {
+        CFTypeRef v=values[i];
+        if(CFGetTypeID(v)!=CFDictionaryGetTypeID()) continue;
+        CFDictionaryRef service=(CFDictionaryRef)v;
+        char name[16],router[16];
+        if(!service_string(service,CFSTR("InterfaceName"),name,sizeof name) ||
+           !service_string(service,CFSTR("Router"),router,sizeof router) ||
+           !valid_target(router) || active_link(name)==LINK_UNKNOWN) continue;
+        if(!merge_gateway(candidate,router)) {ambiguous=true;break;}
+        strcpy(eligible[used++],name);
+    }
+    CFRelease(services);
+    if(ambiguous || !used) return LINK_UNKNOWN;
+    char actual[16];
+    if(!route_iface(candidate,actual)) return LINK_UNKNOWN;
+    /* The route must resolve to one of the services which declared the
+     * gateway. A tunnel or an unrelated adapter is not a physical answer. */
+    for(size_t i=0;i<used;i++) {
+        if(strcmp(actual,eligible[i])) continue;
+        link_t link=active_link(actual);
+        if(link!=LINK_UNKNOWN) {strcpy(iface,actual);return link;}
+    }
+    return LINK_UNKNOWN;
+}
+static link_t configured_link(const char *target,const char *wifi,const char *wired,char iface[16]) {
+    short f;
+    if(valid_target(target) && route_iface(target,iface) && interface_flags(iface,&f) && (f&IFF_UP) && (f&IFF_RUNNING))
+        return classify(iface,wifi,wired);
+    return LINK_UNKNOWN;
+}
+
 static bool set_awdl(bool up) {
     /* Fixed command and fixed interface; no shell, no arbitrary arguments. */
     char *argv[]={"ifconfig","awdl0",up?"up":"down",NULL}; pid_t pid;
@@ -111,18 +173,39 @@ static int open_route_socket(void) {
     int f=fcntl(fd,F_GETFL); if(f<0 || fcntl(fd,F_SETFL,f|O_NONBLOCK)<0 || fcntl(fd,F_SETFD,FD_CLOEXEC)<0) {close(fd);return -1;}
     return fd;
 }
+/* Read-only diagnostic: same route and interface classifiers as the daemon.
+ * This runs unprivileged only on menu open, never alters policy or AWDL. */
+static int inspect_network(int argc, char **argv) {
+    bool explicit_config=argc==5;
+    if(argc!=2 && !explicit_config) return 2;
+    if(explicit_config && !valid_config(argv[2],argv[3],argv[4])) return 2;
+    SCDynamicStoreRef store=explicit_config?NULL:SCDynamicStoreCreate(NULL,CFSTR("AWDLManagerInspect"),NULL,NULL);
+    char iface[16]="-";
+    link_t link=explicit_config?configured_link(argv[2],argv[3],argv[4],iface):automatic_link(store,iface);
+    if(store) CFRelease(store);
+    printf("%s %s\n",link==LINK_WIFI?"wifi":link==LINK_WIRED?"wired":"unknown",valid_iface(iface)?iface:"-");
+    return 0;
+}
+
 int main(int argc,char **argv) {
+    if(argc>=2 && !strcmp(argv[1],"--request")) return argc==3?control_request(argv[2]):2;
+    if(argc>=2 && !strcmp(argv[1],"--inspect-network")) return inspect_network(argc,argv);
+    bool automatic=argc==1 || (argc==2 && !strcmp(argv[1],"--auto-detect"));
     bool validate=argc==5 && !strcmp(argv[1],"--validate");
     int i=validate?2:1;
-    if(argc!=i+3 || !valid_config(argv[i],argv[i+1],argv[i+2])) {
-        fprintf(stderr,"Usage: awdl-manager [--validate] IPv4-target wifi-interface wired-interface-list-or--\n"); return 2;
+    if(!automatic && (argc!=i+3 || !valid_config(argv[i],argv[i+1],argv[i+2]))) {
+        fprintf(stderr,"Usage: awdl-manager [--auto-detect] or [--validate] IPv4-target wifi-interface wired-interface-list-or--\n"); return 2;
     }
     if(validate) return 0;
     if(geteuid()!=0) {fprintf(stderr,"Must run as root via launchd\n");return 1;}
-    const char *target=argv[i],*wifi=argv[i+1],*wired=argv[i+2];
+    const char *target=automatic?NULL:argv[i],*wifi=automatic?NULL:argv[i+1],*wired=automatic?NULL:argv[i+2];
+    SCDynamicStoreRef store=automatic?SCDynamicStoreCreate(NULL,CFSTR("AWDLManager"),NULL,NULL):NULL;
     struct sigaction sa; memset(&sa,0,sizeof sa); sa.sa_handler=on_signal; sigemptyset(&sa.sa_mask);
     sigaction(SIGTERM,&sa,NULL);sigaction(SIGINT,&sa,NULL);sigaction(SIGHUP,&sa,NULL);
     openlog("AWDLManager",LOG_PID,LOG_DAEMON);
+    int control_fd=control_listener();
+    if(control_fd<0) syslog(LOG_NOTICE,"Mode control socket unavailable; sudo CLI remains available");
+    int64_t next_control=0;
     int fd=-1; int64_t next=0,last=-MIN_INTERVAL_MS; bool pending=true, restored=false;
     action_t previous=ACTION_NONE; mode_t_awdl previous_mode=MODE_UNKNOWN;
     while(!stopping) {
@@ -131,7 +214,10 @@ int main(int argc,char **argv) {
         if(pending && now-last>=MIN_INTERVAL_MS) {
             if(fd<0) fd=open_route_socket();
             mode_t_awdl mode=read_mode(); link_t link=LINK_UNKNOWN; char iface[16]; short f;
-            if(mode==MODE_AUTO && route_iface(target,iface) && interface_flags(iface,&f) && (f&IFF_UP) && (f&IFF_RUNNING)) link=classify(iface,wifi,wired);
+            if(mode==MODE_AUTO) {
+                if(automatic && !store) store=SCDynamicStoreCreate(NULL,CFSTR("AWDLManager"),NULL,NULL);
+                link=automatic?automatic_link(store,iface):configured_link(target,wifi,wired,iface);
+            }
             action_t action=policy(mode,link);
             if(action!=previous || mode!=previous_mode) {syslog(LOG_NOTICE,"policy: mode=%d link=%d action=%d",mode,link,action);restored=false;}
             if(interface_flags("awdl0",&f)) {
@@ -148,9 +234,18 @@ int main(int argc,char **argv) {
         }
         now=now_ms(); int64_t due=pending?last+MIN_INTERVAL_MS:next;
         int timeout=(int)(due>now?due-now:0); if(timeout>FALLBACK_MS) timeout=FALLBACK_MS;
-        struct pollfd p={.fd=fd,.events=POLLIN}; int r=poll(fd>=0?&p:NULL,fd>=0?1:0,timeout);
-        if(r>0 && (p.revents&(POLLERR|POLLHUP|POLLNVAL))) {close(fd);fd=-1;pending=true;}
-        else if(r>0 && (p.revents&POLLIN)) {
+        bool accept_ready=control_fd>=0 && now>=next_control;
+        if(control_fd>=0 && !accept_ready && next_control-now<timeout) timeout=(int)(next_control-now);
+        struct pollfd p[2]={{.fd=fd,.events=POLLIN},{.fd=accept_ready?control_fd:-1,.events=POLLIN}};
+        int r=poll(p,2,timeout);
+        if(r>0 && (p[1].revents&(POLLERR|POLLHUP|POLLNVAL))) {
+            close(control_fd); control_fd=-1;
+        } else if(r>0 && (p[1].revents&POLLIN)) {
+            if(control_accept(control_fd)) pending=true;
+            next_control=now_ms()+MIN_INTERVAL_MS;
+        }
+        if(r>0 && (p[0].revents&(POLLERR|POLLHUP|POLLNVAL))) {close(fd);fd=-1;pending=true;}
+        else if(r>0 && (p[0].revents&POLLIN)) {
             /* Relevant interface/route changes; bounded drain and debounce. */
             unsigned char buf[8192];
             for(int n=0;n<64;n++) {
@@ -161,6 +256,8 @@ int main(int argc,char **argv) {
         } else if(r<0 && errno!=EINTR) {if(fd>=0)close(fd);fd=-1;pending=true;}
     }
     if(fd>=0) close(fd);
+    if(control_fd>=0) close(control_fd);
+    if(store) CFRelease(store);
     closelog();
     return 0;
 }

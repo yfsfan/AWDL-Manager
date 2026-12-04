@@ -4,7 +4,7 @@
 
 `make test` checks policy modes, explicit interface matching (including VPN/unknown), and BSD route-output parsing. `make` builds the daemon on macOS. CI configuration compiles on `macos-latest`, checks scripts and validates example arguments. It does not install a root daemon or alter networking.
 
-## Physical Mac acceptance tests (pending)
+## Physical Mac acceptance test procedure
 
 Use a local terminal, not a sole remote-access path. Keep original network settings and a recovery terminal available. Record OS version, route interface, AWDL mode/flags, and timestamps. Do not expose private addresses or MAC addresses in public logs.
 
@@ -18,4 +18,42 @@ Use a local terminal, not a sole remote-access path. Keep original network setti
 
 ## Known gaps
 
-No real macOS daemon runtime, wake, Ethernet/Thunderbolt/VPN integration, root installation or energy measurements have been completed in the initial development environment. CI is provided but not yet run. Do not label this stable until those checks pass.
+The CI and single-Mac observations below do not establish broad hardware or OS compatibility, security audit, sustained energy impact, complete failure recovery or sleep/wake reliability. The v0.3.0 public release candidate retains the pre-release designation because these gaps remain.
+
+## v0.2 acceptance checklist
+
+- Build both architectures, validate all plists and localization files, expand both packages in CI.
+- Fresh install on startup volume, check ownership, boot daemon before login, check menu at login, quit menu and confirm daemon is still running, toggle menu startup and re-login.
+- Test physical Wi-Fi and wired routes with automatic discovery, including adapter hotplug and VPN; no mutation for unknown routes. Test missing IPv4 and unusual bridges. Record actual route and policy logs; measure CPU, RSS and child process count.
+- Test all mode changes via administrator authorization, cancellation, user without admin privileges, multiple user sessions and duplicate app launches.
+- Confirm menu localization, no unrelated traffic or file modifications. Test existing-install refusal, uninstall package and reinstall; verify launchd jobs and AWDL restoration.
+- Test sleep/wake, restart, login/logout, and latency over at least 30 minutes of normal operation. Compare with v0.1; a single CPU snapshot is not an energy measurement.
+
+v0.1 real-Mac evidence: wired/Wi-Fi switching and repeated AWDL suppression observed, daemon running without exit, one RSS snapshot ~1.33 MiB and CPU 0.0%. v0.2 PKG installation, manual modes and wired/Wi-Fi switching were subsequently observed on one Apple Silicon Mac.
+
+## v0.3 real-machine authorization acceptance
+
+Use a disposable test Mac or a backed-up test machine. Do not run these steps on an unrelated production installation. After installing a reviewed preview, use the active console administrator to switch Auto, Block and Allow through the menu and confirm that no elevation UI appears, the root-owned mode file contains the selected value, and the AWDL policy applies. Confirm a standard account cannot change mode, an inactive administrator via an independent login cannot change mode, malformed requests fail, and a stalled client does not stop the daemon from reconciling. Use the root CLI as fallback. Repeat TBT unplug/replug in Auto, and verify no persistent process was added. Record resource and startup checks before/after. CI validates build, parser and packaging only; it does not install the root service or establish this boundary.
+
+## v0.3 observed acceptance — December 4, 2026
+
+Single Apple Silicon Mac, macOS 27.2.1, tester-reported observations; no claim of Intel runtime coverage.
+
+- CI run [47281983602](https://github.com/yfsfan/AWDL-Manager/actions/runs/47281983602), build `22e9118`: success.
+- Initial v0.2 to v0.3 PKG upgrade succeeded after quitting the old menu; later v0.3 preview upgrade succeeded with the old menu running, and the new menu automatically appeared.
+- Saved Automatic mode observed after upgrade; active administrator reported successful password-free manual mode changes. An inactive non-admin account (nobody) requesting auto returned 1; an invalid mode returned 2. Mode remained auto and the service remained registered. Active standard-user and inactive administrator tests remain outstanding.
+- VPN physical gateway fallback: tester reported correct wired/Wi-Fi identification on cable insertion and removal; no broad VPN compatibility claim.
+- Compact monogram, short mode labels and three-column native panel observed in use.
+- Copy Diagnostics returned version, OS, architecture, Ethernet interface, automatic mode, UP flag, running service and login override without raw logs or personal identifiers.
+- Latest Activity Monitor snapshot: menu 25.4 MB, daemon 3.1 MB, combined displayed values 28.5 MB. This is a point-in-time memory reading, not a long-term energy test or a like-for-like physical footprint comparison.
+
+- Reboot preserved Block mode; the daemon started and kept AWDL down. Two AC-powered sleep/wake cycles were observed with both process IDs unchanged. Automatic mode sleep/wake across network changes is not established.
+- One login initially showed an application task but no named LaunchAgent; manual bootstrap succeeded. A subsequent reboot with application restoration disabled showed the named LaunchAgent running, one daemon and one menu process, auto mode, wired route and AWDL UP. The initial registration discrepancy is not explained.
+- Uninstall from Block mode removed both processes, launchd jobs, installed app, helper directory, plists and observed receipts; no upgrade backup was present, and AWDL returned UP. User preferences and caches were not exhaustively checked.
+- Reinstallation from the same preview package was reported successful, with the menu appearing automatically, AWDL UP and service running.
+
+Remaining: active standard-user and inactive administrator authorization tests, sustained energy measurements, broader sleep/wake and network coverage, recovery fault injection on a disposable machine, additional hardware/OS coverage and final release review. Do not deliberately interrupt an installation on a production Mac.
+
+## On-demand diagnostics
+
+Use Copy Diagnostics in the menu. Compare reported interface and AWDL flag with `awdlctl status` and `route -n get` for the local gateway; confirm no raw log, usernames, IP addresses or hardware identifiers appear. Check with wired and Wi-Fi connections and with the service stopped. No extra recurring collection should occur.

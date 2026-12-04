@@ -43,6 +43,14 @@ static inline link_t classify(const char *iface, const char *wifi, const char *w
     if (contains_iface(wired,iface)) return LINK_WIRED;
     return LINK_UNKNOWN;
 }
+/* Only a single distinct physical gateway is safe to use as an unscoped
+ * fallback. Multiple services sharing that gateway are not ambiguous. */
+static inline bool merge_gateway(char out[16], const char *candidate) {
+    if (!candidate[0] || strlen(candidate)>=16) return false;
+    if (out[0]) return !strcmp(out,candidate);
+    strcpy(out,candidate);
+    return true;
+}
 /* Parse only the actual interface field of BSD route output. */
 static inline bool parse_route(const char *buf, char out[16]) {
     out[0]='\0';

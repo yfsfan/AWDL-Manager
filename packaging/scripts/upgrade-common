@@ -1,0 +1,127 @@
+#!/bin/bash
+# Shared functions for reviewed, in-place PKG upgrades. Never run user code.
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+BASE=/Library/PrivilegedHelperTools
+DIR="$BASE/io.github.awdlmanager"
+BACKUP="$BASE/io.github.awdlmanager.upgrade-backup"
+DAEMON=/Library/LaunchDaemons/io.github.awdlmanager.plist
+AGENT=/Library/LaunchAgents/io.github.awdlmanager.menu.plist
+APP="/Applications/AWDL Manager.app"
+LABEL=io.github.awdlmanager
+secure_dir() {
+  [[ -d "$1" && ! -L "$1" && $(/usr/bin/stat -f '%u' "$1") == 0 ]] || return 1
+  local p; p=$(/usr/bin/stat -f '%Lp' "$1") || return 1
+  (( (8#$p & 022) == 0 ))
+}
+secure_file() {
+  [[ -f "$1" && ! -L "$1" && $(/usr/bin/stat -f '%u' "$1") == 0 ]] || return 1
+  local p; p=$(/usr/bin/stat -f '%Lp' "$1") || return 1
+  (( (8#$p & 022) == 0 ))
+}
+valid_mode() {
+  secure_file "$1" || return 1
+  local m; m=$(/bin/cat "$1") || return 1
+  [[ "$m" == auto || "$m" == block || "$m" == allow ]]
+}
+secure_app() {
+  secure_dir "$1" && secure_dir "$1/Contents" && secure_file "$1/Contents/Info.plist" &&
+    [[ $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$1/Contents/Info.plist") == io.github.awdlmanager.menu ]]
+}
+safe_parents() {
+  local p
+  for p in /Library /Library/LaunchDaemons /Library/LaunchAgents "$BASE"; do secure_dir "$p" || return 1; done
+}
+registered() { /bin/launchctl print "$1" >/dev/null 2>&1; }
+stop_service() {
+  if registered "$1"; then /bin/launchctl bootout "$1" || return 1; fi
+  ! registered "$1"
+}
+wait_service() {
+  local i
+  for ((i=0;i<15;i++)); do
+    if /bin/launchctl print "system/$LABEL" 2>/dev/null | /usr/bin/grep -q 'state = running'; then return 0; fi
+    /bin/sleep 1
+  done
+  return 1
+}
+valid_backup() {
+  safe_parents && secure_dir "$BACKUP" && secure_file "$BACKUP/ready" &&
+    secure_file "$BACKUP/awdl-manager" && secure_file "$BACKUP/awdlctl" &&
+    valid_mode "$BACKUP/mode" && secure_file "$BACKUP/daemon.plist" &&
+    secure_file "$BACKUP/agent.plist" && secure_app "$BACKUP/old.app" &&
+    secure_file "$BACKUP/console-uid" && secure_file "$BACKUP/agent-registered"
+}
+restart_saved_agent() {
+  local uid current flag
+  uid=$(/bin/cat "$BACKUP/console-uid") || return 1
+  flag=$(/bin/cat "$BACKUP/agent-registered") || return 1
+  current=$(/usr/bin/stat -f '%u' /dev/console)
+  if [[ "$uid" =~ ^[0-9]+$ && "$uid" == "$current" && "$flag" == 1 ]] && (( uid>=500 )); then
+    if ! registered "gui/$uid/$LABEL.menu"; then
+      /bin/launchctl bootstrap "gui/$uid" "$AGENT" || return 1
+    fi
+  fi
+}
+
+# Match the installed executable path, not merely a process name. Refuse
+# other user sessions instead of terminating unrelated or remote users.
+menu_processes() {
+  /bin/ps -axww -o pid=,uid=,comm= | /usr/bin/awk -v path="$APP/Contents/MacOS/AWDLManager" '
+    {pid=$1; uid=$2; sub(/^[[:space:]]*[0-9]+[[:space:]]+[0-9]+[[:space:]]+/,""); if ($0==path) print pid,uid}'
+}
+stop_console_menu() {
+  local uid="$1" pid owner snapshot i
+  snapshot=$(menu_processes) || return 1
+  while read -r pid owner; do
+    [[ -n "$pid" ]] || continue
+    [[ "$uid" =~ ^[0-9]+$ && "$owner" == "$uid" ]] && (( uid>=500 )) || return 1
+  done <<< "$snapshot"
+  if [[ "$uid" =~ ^[0-9]+$ ]] && (( uid>=500 )); then
+    stop_service "gui/$uid/$LABEL.menu" || return 1
+    snapshot=$(menu_processes) || return 1
+    while read -r pid owner; do
+      [[ -n "$pid" ]] || continue
+      [[ "$owner" == "$uid" && "$pid" =~ ^[0-9]+$ ]] || return 1
+      # Re-check the exact path and UID before signaling. Signal only with
+      # the user's privileges, never root's, even in the event of PID reuse.
+      if menu_processes | /usr/bin/grep -Fxq "$pid $uid"; then
+        /usr/bin/sudo -H -u "#$uid" -- /bin/kill -TERM "$pid" 2>/dev/null || true
+      fi
+    done <<< "$snapshot"
+  fi
+  for ((i=0;i<20;i++)); do
+    snapshot=$(menu_processes) || return 1
+    [[ -z "$snapshot" ]] && return 0
+    /bin/sleep 0.25
+  done
+  return 1
+}
+# Respect per-user launchd overrides. Never turn a disabled menu back on.
+# A loaded but exited agent needs kickstart; a booted-out agent needs bootstrap.
+start_console_menu() {
+  local uid="$1" state overrides i snapshot
+  [[ "$uid" =~ ^[0-9]+$ ]] && (( uid>=500 )) || return 0
+  [[ "$uid" == "$(/usr/bin/stat -f '%u' /dev/console)" ]] || return 0
+  overrides=$(/bin/launchctl print-disabled "gui/$uid") || return 1
+  state=$(printf '%s\n' "$overrides" | /usr/bin/awk -v key="\"$LABEL.menu\"" '$1==key && $2=="=>" {print $3}')
+  case "$state" in
+    disabled|true) return 0 ;;
+    enabled|false|"") ;;
+    *) return 1 ;;
+  esac
+  if ! registered "gui/$uid/$LABEL.menu"; then
+    /bin/launchctl bootstrap "gui/$uid" "$AGENT" || return 1
+  fi
+  for ((i=0;i<8;i++)); do
+    snapshot=$(menu_processes) || return 1
+    if printf '%s\n' "$snapshot" | /usr/bin/awk -v uid="$uid" '$2==uid {found=1} END {exit !found}'; then return 0; fi
+    /bin/sleep 0.25
+  done
+  /bin/launchctl kickstart "gui/$uid/$LABEL.menu" || return 1
+  for ((i=0;i<12;i++)); do
+    snapshot=$(menu_processes) || return 1
+    if printf '%s\n' "$snapshot" | /usr/bin/awk -v uid="$uid" '$2==uid {found=1} END {exit !found}'; then return 0; fi
+    /bin/sleep 0.25
+  done
+  return 1
+}

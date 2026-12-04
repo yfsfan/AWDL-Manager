@@ -1,32 +1,28 @@
 # AWDL Manager for macOS
-**v0.1.0 実験的ソースプレビュー。** 実際の LAN 経路に基づいて AWDL を管理し、Wi-Fi の遅延やジッターを軽減します。
 
-[English](../README.md) · [セキュリティ](../SECURITY.md) · [テスト](TESTING.md)
+**v0.3.0 公開プレビュー** — 実際のネットワーク経路に基づき AWDL を管理し、Wi-Fi の遅延変動を軽減するツールです。
+
+[English](../README.md) · [ダウンロード](https://github.com/yfsfan/AWDL-Manager/releases) · [セキュリティ](../SECURITY.md) · [テスト](TESTING.md)
 
 ## 機能
-auto は Wi-Fi 経路で AWDL を抑制し、指定した有線インターフェースで許可します。不明な経路には介入しません。block は再有効化を検出して無効化し、allow は許可、status は状態を表示します。ルーティングイベントと5秒の予備確認を使用します。macOS 自体の再有効化の試行は阻止できません。AirDrop などが影響を受けることがあります。
+- Automatic：Wi-Fi で AWDL を抑制し、有線では許可して切替時に一度復元を試みます。不明な経路は変更しません。Block は再有効化を検出して無効化、Allow は継続的に強制せず許可します。
+- VPN がデフォルト経路を使用する場合、物理 IPv4 ゲートウェイが一意なら実際のインターフェースを確認します。不明・複数ゲートウェイでは推測しません。
+- AW/DL アイコン（濃い表示 UP、薄い表示 DOWN、? は不明）、任意のモード表示、ネットワーク・AWDL・サービスの3列パネル。
+- C デーモンは起動時、Swift/AppKit メニューはログイン時に起動（個別設定可）。経路イベント、250ms 最小間隔、5秒の予備確認。
+- アクティブなコンソール管理者は毎回のパスワード入力が不要。同じユーザーのプロセスもこの限定権限を持ちます。GUI は root で実行しません。
+- 8言語、Apple Silicon/Intel 共通 PKG、アンインストーラ。外部ランタイム依存、テレメトリー、SUID、SIP 変更なし。
 
-## インストール
-macOS、Xcode Command Line Tools、管理者権限が必要です。ソースを確認し、一般ユーザーでビルドします。
-```sh
-make test
-make
-networksetup -listallhardwareports
-route -n get 192.168.1.1
-```
-以下は例です。LAN の IPv4 アドレスと実際のインターフェース名に置き換えてください。有線がなければ - を指定します。
-```sh
-sudo /bin/bash install.sh 192.168.1.1 en0 en5,en6
-```
-SUID や SIP の変更、追加コードのダウンロードはありません。権限チェックに失敗してもシステムの権限を緩めないでください。
+## インストール・更新
+ビルド対象 macOS 13 以降。実機確認は Apple Silicon Mac 1台のみ。Developer ID 署名・公証なし。ソースを確認し、Gatekeeper や SIP を無効化しないでください。
 
-## 操作・アンインストール
-```sh
-CTL=/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl
-"$CTL" status
-sudo "$CTL" block
-sudo "$CTL" allow
-sudo "$CTL" auto
-sudo /bin/bash uninstall.sh
-```
-更新時はアンインストール後に再ビルドしてください。メニューバー GUI は未実装です。実機動作、スリープ復帰、消費電力、有線切替は未検証です。不明な経路で AWDL が停止したままの場合は allow を使用してください。MIT ライセンス。
+[Releases](https://github.com/yfsfan/AWDL-Manager/releases)（公開後）または [CI](https://github.com/yfsfan/AWDL-Manager/actions) から PKG と SHA256SUMS.txt を取得し、`shasum -a 256 -c SHA256SUMS.txt` で完全性を確認します（発行者の認証ではありません）。`AWDL-Manager-0.3.0-preview.pkg` を開いて認証。新規は Automatic。正常な v0.2/v0.3 自動検出 PKG は上書き更新可能で、現ユーザーのメニューを停止・再起動し、モードとログイン設定を保持します。他のユーザーのメニューは終了してください。CLI・カスタム・不完全・停止設定のインストールは対象外。事前にバックアップし、メニューが現れなければ Applications から起動します。
+
+## 利用・ビルド・削除
+Copy Diagnostics は必要時に状態情報をコピーし、生ログ、ユーザー名、IP は含めません。メニューを終了してもデーモンは動作します。
+Xcode Command Line Tools を用意し一般ユーザーで `make test`、`make pkg`（build/dist/）。CLI のみの導入、操作、復旧は[詳細](../README.md)を参照。
+メニューをすべて終了し `AWDL-Manager-Uninstall-0.3.0-preview.pkg`（Install ボタンで削除）または確認済みソースの `sudo /bin/bash uninstall.sh` を実行。既知のファイルとサービスを削除し AWDL の復元を試みます。個人設定の完全削除は保証しません。
+
+## 制限
+AirDrop、Sidecar、ピアツーピア AirPlay に影響する場合があります。macOS の有効化試行や遅延スパイクを完全には防げません。不明経路では以前の無効化を解除しません。通常更新、再起動、有線スリープ復帰、非管理者拒否、削除・再導入を初期確認済み。障害復旧、複数ユーザー、他の機種・OS、長期電力測定は未検証。安定版・監査済み製品ではありません。
+
+MIT ライセンス。Apple とは無関係です。

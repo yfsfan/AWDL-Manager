@@ -1,0 +1,371 @@
+import AppKit
+import Darwin
+
+private let ctl = "/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl"
+private let modePath = "/Library/PrivilegedHelperTools/io.github.awdlmanager/mode"
+private let agent = "io.github.awdlmanager.menu"
+private let service = "system/io.github.awdlmanager"
+private func L(_ key: String) -> String { NSLocalizedString(key, comment: "") }
+
+private enum Mode: String, CaseIterable {
+    case auto, block, allow
+    var title: String {
+        switch self {
+        case .auto: return L("Automatic")
+        case .block: return L("Block AWDL")
+        case .allow: return L("Allow AWDL")
+        }
+    }
+}
+private func awdlUp() -> Bool? {
+    var head: UnsafeMutablePointer<ifaddrs>?
+    guard getifaddrs(&head) == 0 else { return nil }
+    defer { if let head = head { freeifaddrs(head) } }
+    var item = head
+    while let p = item {
+        if String(cString: p.pointee.ifa_name) == "awdl0" {
+            return (p.pointee.ifa_flags & UInt32(IFF_UP)) != 0
+        }
+        item = p.pointee.ifa_next
+    }
+    return nil
+}
+private func savedMode() -> Mode? {
+    guard let data = try? String(contentsOfFile: modePath, encoding: .utf8) else { return nil }
+    return Mode(rawValue: data.trimmingCharacters(in: .whitespacesAndNewlines))
+}
+
+
+// A compact, borderless monogram. The optional mode label is drawn into
+// the same template image, so both share opacity, appearance and alignment.
+private func monogram(_ up: Bool?, label: String? = nil) -> NSImage {
+    let alpha: CGFloat = up == false ? 0.48 : 1.0
+    let color = NSColor.black.withAlphaComponent(alpha)
+    let labelAttrs: [NSAttributedString.Key: Any] = [
+        .font: NSFont.menuBarFont(ofSize: 0),
+        .foregroundColor: color
+    ]
+    let labelSize = label.map { ($0 as NSString).size(withAttributes: labelAttrs) } ?? .zero
+    let width: CGFloat = label == nil ? 19 : 22 + ceil(labelSize.width)
+    let image = NSImage(size: NSSize(width: width, height: 19), flipped: false) { _ in
+        let glyphs: [(String, CGFloat, CGFloat, CGFloat)] = up == nil
+            ? [("A", 4.75, 13.75, 9), ("W", 14.25, 13.75, 9), ("?", 9.5, 4.75, 10)]
+            : [("A", 4.75, 13.75, 9), ("W", 14.25, 13.75, 9), ("D", 4.75, 4.75, 9), ("L", 14.25, 4.75, 9)]
+        for (letter, x, y, fontSize) in glyphs {
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: NSFont.monospacedSystemFont(ofSize: fontSize, weight: .bold),
+                .foregroundColor: color
+            ]
+            let s = letter as NSString
+            let size = s.size(withAttributes: attrs)
+            s.draw(at: NSPoint(x: x - size.width / 2, y: y - size.height / 2), withAttributes: attrs)
+        }
+        if let label = label {
+            (label as NSString).draw(at: NSPoint(x: 22, y: (19 - labelSize.height) / 2), withAttributes: labelAttrs)
+        }
+        return true
+    }
+    image.isTemplate = true
+    return image
+}
+private let enabledIcon = monogram(true)
+private let disabledIcon = monogram(false)
+private let unknownIcon = monogram(nil)
+// Construct each combined template once. English short tokens are intentional
+// even in localized menus; full localized mode names remain in the tooltip.
+private let detailedIcons: [String: [NSImage]] = {
+    var images: [String: [NSImage]] = [:]
+    for label in ["auto", "block", "allow", "?"] {
+        images[label] = [monogram(true, label: label), monogram(false, label: label), monogram(nil, label: label)]
+    }
+    return images
+}()
+private let helper = "/Library/PrivilegedHelperTools/io.github.awdlmanager/awdl-manager"
+private let daemonPlist = "/Library/LaunchDaemons/io.github.awdlmanager.plist"
+private func networkArguments() -> [String] {
+    guard let data = try? Data(contentsOf: URL(fileURLWithPath: daemonPlist)),
+          let dict = (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)) as? [String: Any],
+          let args = dict["ProgramArguments"] as? [String],
+          args.count == 4 else { return ["--inspect-network"] }
+    return ["--inspect-network"] + Array(args.dropFirst())
+}
+
+// A single read-only status strip: three native columns, no buttons,
+// no independent timers or custom rendering loop.
+private final class StatusColumn: NSView {
+    private let glyph = NSImageView()
+    private let heading = NSTextField(labelWithString: "")
+    private let value = NSTextField(labelWithString: "")
+    private let detail = NSTextField(labelWithString: "")
+    init(_ title: String, x: CGFloat) {
+        super.init(frame: NSRect(x: x, y: 0, width: 100, height: 84))
+        glyph.frame = NSRect(x: 38, y: 52, width: 24, height: 24)
+        glyph.imageScaling = .scaleProportionallyDown
+        addSubview(glyph)
+        for (label, y, font, color) in [
+            (heading, CGFloat(36), NSFont.systemFont(ofSize: 10), NSColor.secondaryLabelColor),
+            (value, CGFloat(18), NSFont.systemFont(ofSize: 12, weight: .medium), NSColor.labelColor),
+            (detail, CGFloat(3), NSFont.systemFont(ofSize: 10), NSColor.secondaryLabelColor)
+        ] {
+            label.font = font
+            label.textColor = color
+            label.alignment = .center
+            label.lineBreakMode = .byTruncatingTail
+            label.frame = NSRect(x: 2, y: y, width: 96, height: 16)
+            addSubview(label)
+        }
+        heading.stringValue = title
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+    func update(symbol: String, image: NSImage? = nil, value text: String, detail sub: String = "", tint: NSColor = .labelColor, accessibility: String) {
+        glyph.image = image ?? NSImage(systemSymbolName: symbol, accessibilityDescription: accessibility)
+        glyph.contentTintColor = tint
+        value.stringValue = text
+        detail.stringValue = sub
+        toolTip = accessibility
+        setAccessibilityLabel(accessibility)
+    }
+}
+private final class StatusStrip: NSView {
+    private let network = StatusColumn(L("Network"), x: 8)
+    private let awdl = StatusColumn("AWDL", x: 108)
+    private let service = StatusColumn(L("Service"), x: 208)
+    init() {
+        super.init(frame: NSRect(x: 0, y: 0, width: 316, height: 84))
+        addSubview(network); addSubview(awdl); addSubview(service)
+        setNetwork(kind: "unknown", iface: "")
+        setAWDL(nil)
+        setService(nil)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+    func setNetwork(kind: String, iface: String) {
+        let symbol = kind == "wifi" ? "wifi" : (kind == "wired" ? "cable.connector" : "questionmark.circle")
+        let value = kind == "wifi" ? "Wi-Fi" : (kind == "wired" ? L("Ethernet") : L("Unknown"))
+        network.update(symbol: symbol, value: value, detail: iface == "-" ? "" : iface, accessibility: L("Network") + ": " + value + " " + iface)
+    }
+    func setAWDL(_ up: Bool?) {
+        let image = up == true ? enabledIcon : (up == false ? disabledIcon : unknownIcon)
+        let value = up == true ? L("Enabled") : (up == false ? L("Disabled") : L("Unknown"))
+        awdl.update(symbol: "", image: image, value: value, detail: up == true ? "UP" : (up == false ? "DOWN" : ""), accessibility: "AWDL: " + value)
+    }
+    func setService(_ running: Bool?) {
+        let value = running == true ? L("Running") : (running == false ? L("Unavailable") : L("Checking…"))
+        service.update(symbol: running == true ? "checkmark.circle" : (running == false ? "exclamationmark.circle" : "ellipsis.circle"), value: value, tint: running == true ? .systemGreen : .labelColor, accessibility: L("Service") + ": " + value)
+    }
+}
+
+final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private var item: NSStatusItem!
+    private let menu = NSMenu()
+    private var timer: Timer?
+    private var busy = false
+    private var copyingDiagnostics = false
+    private var modeItems: [Mode: NSMenuItem] = [:]
+    private let strip = StatusStrip()
+    private let stripItem = NSMenuItem(title: "Status", action: nil, keyEquivalent: "")
+    private var lastStripAWDL: Bool?
+    private var stripAWDLInitialized = false
+    private let detailItem = NSMenuItem(title: L("Show Mode in Menu Bar"), action: #selector(toggleDetail), keyEquivalent: "")
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // A login agent and a manually opened app must not both show a menu.
+        let instances = NSRunningApplication.runningApplications(withBundleIdentifier: "io.github.awdlmanager.menu")
+        if instances.contains(where: { $0.processIdentifier != getpid() && $0.isFinishedLaunching }) {
+            NSApp.terminate(nil)
+            return
+        }
+        item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.menu = menu
+        menu.delegate = self
+        stripItem.isEnabled = false
+        stripItem.view = strip
+        menu.addItem(stripItem)
+        menu.addItem(.separator())
+        for mode in Mode.allCases {
+            let m = NSMenuItem(title: mode.title, action: #selector(changeMode(_:)), keyEquivalent: "")
+            m.target = self
+            m.representedObject = mode.rawValue
+            modeItems[mode] = m
+            menu.addItem(m)
+        }
+        menu.addItem(.separator())
+        detailItem.target = self
+        menu.addItem(detailItem)
+        add(L("Enable Menu at Login"), #selector(enableLogin))
+        add(L("Disable Menu at Login"), #selector(disableLogin))
+        menu.addItem(.separator())
+        add(L("Copy Diagnostics"), #selector(copyDiagnostics))
+        add(L("Open Project"), #selector(openProject))
+        add(L("Quit Menu (Keep Service)"), #selector(quit))
+        menu.autoenablesItems = false
+        refresh()
+        timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.refresh() }
+        timer?.tolerance = 1
+    }
+    private func add(_ title: String, _ action: Selector) {
+        let m = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        m.target = self
+        menu.addItem(m)
+    }
+    private func refresh() {
+        let up = awdlUp()
+        let mode = savedMode()
+        let detail = UserDefaults.standard.bool(forKey: "ShowDetailedMenuBar")
+        item.length = detail ? NSStatusItem.variableLength : NSStatusItem.squareLength
+        let index = up == nil ? 2 : (up == true ? 0 : 1)
+        let compact = up == true ? enabledIcon : (up == false ? disabledIcon : unknownIcon)
+        item.button?.title = ""
+        item.button?.imagePosition = .imageOnly
+        item.button?.image = detail ? (detailedIcons[mode?.rawValue ?? "?"]?[index] ?? compact) : compact
+        detailItem.state = detail ? .on : .off
+        if !stripAWDLInitialized || lastStripAWDL != up {
+            strip.setAWDL(up)
+            lastStripAWDL = up
+            stripAWDLInitialized = true
+        }
+        let statusText = up == nil ? L("AWDL: Unknown") : (up == true ? L("AWDL: Enabled") : L("AWDL: Disabled"))
+        let description = statusText + " · " + (mode?.title ?? L("Unknown"))
+        item.button?.toolTip = description
+        item.button?.setAccessibilityLabel(description)
+        for (key, m) in modeItems {
+            m.state = mode == key ? .on : .off
+            m.isEnabled = !busy && mode != nil
+        }
+    }
+    @objc private func toggleDetail() {
+        UserDefaults.standard.set(!UserDefaults.standard.bool(forKey: "ShowDetailedMenuBar"), forKey: "ShowDetailedMenuBar")
+        refresh()
+    }
+    func menuWillOpen(_ menu: NSMenu) {
+        refresh()
+        strip.setNetwork(kind: "unknown", iface: "")
+        run(helper, networkArguments()) { [weak self] code, output in
+            let fields = output.split(whereSeparator: { $0.isWhitespace })
+            guard let self = self else { return }
+            guard code == 0, fields.count == 2 else { self.strip.setNetwork(kind: "unknown", iface: ""); return }
+            self.strip.setNetwork(kind: String(fields[0]), iface: String(fields[1]))
+        }
+        strip.setService(nil)
+        // This check is intentionally performed only when opening the menu.
+        run("/bin/launchctl", ["print", service]) { [weak self] code, output in
+            guard let self = self else { return }
+            self.strip.setService(code == 0 && output.contains("state = running"))
+        }
+    }
+    @objc private func changeMode(_ sender: NSMenuItem) {
+        guard !busy, let raw = sender.representedObject as? String, let mode = Mode(rawValue: raw) else { return }
+        busy = true
+        refresh()
+        run(helper, ["--request", mode.rawValue]) { [weak self] code, _ in
+            guard let self = self else { return }
+            self.busy = false
+            self.refresh()
+            if code != 0 { self.alert(L("Mode not changed"), L("Only the active administrator can change modes. Check the service, or use the sudo CLI.")) }
+        }
+    }
+    @objc private func enableLogin() { login(true) }
+    @objc private func disableLogin() { login(false) }
+    private func login(_ enabled: Bool) {
+        let target = "gui/\(getuid())/\(agent)"
+        run("/bin/launchctl", [enabled ? "enable" : "disable", target]) { [weak self] code, _ in
+            if code == 0 {
+                self?.alert(enabled ? L("Login startup enabled") : L("Login startup disabled"), L("Applies on next login. The system service is unchanged."))
+            } else {
+                self?.alert(L("Login setting not changed"), L("Check your macOS login items settings."))
+            }
+        }
+    }
+    private func run(_ path: String, _ args: [String], completion: @escaping (Int32, String) -> Void) {
+        DispatchQueue.global(qos: .utility).async {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: path)
+            p.arguments = args
+            let pipe = Pipe()
+            p.standardOutput = pipe
+            p.standardError = FileHandle.nullDevice
+            do {
+                try p.run()
+                let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                p.waitUntilExit()
+                let output = String(decoding: data, as: UTF8.self)
+                DispatchQueue.main.async { completion(p.terminationStatus, output) }
+            } catch {
+                DispatchQueue.main.async { completion(-1, "") }
+            }
+        }
+    }
+    private func alert(_ message: String, _ detail: String) {
+        let a = NSAlert()
+        a.messageText = message
+        a.informativeText = detail
+        a.addButton(withTitle: L("OK"))
+        NSApp.activate(ignoringOtherApps: true)
+        a.runModal()
+    }
+    // On demand only; do not copy raw launchctl output, logs, usernames,
+    // addresses, hardware IDs, or other potentially identifying details.
+    @objc private func copyDiagnostics() {
+        guard !copyingDiagnostics else { return }
+        copyingDiagnostics = true
+        run(helper, networkArguments()) { [weak self] code, output in
+            guard let self = self else { return }
+            let fields = output.split(whereSeparator: { $0.isWhitespace })
+            var network = "Unknown"
+            if code == 0, fields.count == 2 {
+                let kind = fields[0] == "wifi" ? "Wi-Fi" : (fields[0] == "wired" ? "Ethernet" : "Unknown")
+                let iface = String(fields[1])
+                if iface.range(of: #"^[a-zA-Z][a-zA-Z0-9]{0,14}$"#, options: .regularExpression) != nil {
+                    network = kind + " (" + iface + ")"
+                } else {
+                    network = kind
+                }
+            }
+            self.run("/bin/launchctl", ["print", service]) { [weak self] serviceCode, serviceOutput in
+                guard let self = self else { return }
+                let serviceState = serviceCode == 0 && serviceOutput.contains("state = running") ? "Running" : "Unavailable"
+                self.run("/bin/launchctl", ["print-disabled", "gui/\(getuid())"]) { [weak self] loginCode, loginOutput in
+                    guard let self = self else { return }
+                    self.copyingDiagnostics = false
+                    let line = loginOutput.components(separatedBy: .newlines).first { $0.contains("\"\(agent)\"") }
+                    let loginState = loginCode != 0 ? "Unknown" : (line?.contains("disabled") == true || line?.contains("true") == true ? "Disabled" : "Not explicitly disabled")
+                    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
+                    let os = ProcessInfo.processInfo.operatingSystemVersion
+                    #if arch(arm64)
+                    let architecture = "arm64"
+                    #else
+                    let architecture = "x86_64"
+                    #endif
+                    let up = awdlUp()
+                    let report = [
+                        "AWDL Manager Diagnostics",
+                        "Version: \(version)",
+                        "macOS: \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)",
+                        "Process architecture: \(architecture)",
+                        "Network: \(network)",
+                        "Mode: \(savedMode()?.rawValue ?? "unknown")",
+                        "AWDL: \(up == nil ? "Unknown" : (up == true ? "UP" : "DOWN"))",
+                        "Service: \(serviceState)",
+                        "Menu login override: \(loginState)"
+                    ].joined(separator: "\n")
+                    let board = NSPasteboard.general
+                    board.clearContents()
+                    if board.setString(report, forType: .string) {
+                        self.alert(L("Diagnostics copied"), L("Review the report before sharing it."))
+                    } else {
+                        self.alert(L("Diagnostics not copied"), L("Please try again."))
+                    }
+                }
+            }
+        }
+    }
+    @objc private func openProject() {
+        if let url = URL(string: "https://github.com/yfsfan/AWDL-Manager") { NSWorkspace.shared.open(url) }
+    }
+    @objc private func quit() { NSApp.terminate(nil) }
+    func applicationWillTerminate(_ notification: Notification) { timer?.invalidate() }
+}
+let app = NSApplication.shared
+let controller = MenuController()
+app.delegate = controller
+app.setActivationPolicy(.accessory)
+app.run()

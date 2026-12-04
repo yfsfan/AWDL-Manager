@@ -1,0 +1,35 @@
+#!/bin/bash
+# Recovery for interrupted package payloads or failed postinstall. Root only.
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+[[ $EUID == 0 ]] || { echo 'Run recovery with sudo.' >&2; exit 1; }
+BACKUP=/Library/PrivilegedHelperTools/io.github.awdlmanager.upgrade-backup
+[[ -d "$BACKUP" && ! -L "$BACKUP" && $(/usr/bin/stat -f '%u' "$BACKUP") == 0 ]] || exit 1
+perm=$(/usr/bin/stat -f '%Lp' "$BACKUP")
+(( (8#$perm & 022) == 0 )) || exit 1
+[[ -f "$BACKUP/upgrade-common" && ! -L "$BACKUP/upgrade-common" && $(/usr/bin/stat -f '%u' "$BACKUP/upgrade-common") == 0 ]] || exit 1
+. "$BACKUP/upgrade-common"
+valid_backup || { echo 'Incomplete backup; refusing automatic recovery.' >&2; exit 1; }
+secure_dir "$DIR" || exit 1
+# Refuse a foreign or unsafe bundle instead of recursively removing it.
+if [[ -e "$APP" || -L "$APP" ]]; then secure_app "$APP" || { echo 'Unexpected app bundle; backup retained.' >&2; exit 1; }; fi
+uid=$(/usr/bin/stat -f '%u' /dev/console)
+stop_console_menu "$uid" || { echo "Could not stop the menu safely; backup retained." >&2; exit 1; }
+stop_service "system/$LABEL"
+if [[ -S "$DIR/control.sock" && ! -L "$DIR/control.sock" ]]; then /bin/rm -f "$DIR/control.sock"; fi
+for p in "$DIR/awdl-manager" "$DIR/awdlctl" "$DIR/mode" "$DAEMON" "$AGENT"; do
+  if [[ -e "$p" || -L "$p" ]]; then secure_file "$p" || exit 1; fi
+done
+/usr/bin/install -o root -g wheel -m 755 "$BACKUP/awdl-manager" "$DIR/awdl-manager"
+/usr/bin/install -o root -g wheel -m 755 "$BACKUP/awdlctl" "$DIR/awdlctl"
+/usr/bin/install -o root -g wheel -m 644 "$BACKUP/mode" "$DIR/mode"
+/usr/bin/install -o root -g wheel -m 644 "$BACKUP/daemon.plist" "$DAEMON"
+/usr/bin/install -o root -g wheel -m 644 "$BACKUP/agent.plist" "$AGENT"
+if [[ -d "$APP" ]]; then /bin/rm -rf "$APP"; fi
+/usr/bin/ditto "$BACKUP/old.app" "$APP"
+secure_app "$APP"
+/bin/launchctl bootstrap system "$DAEMON"
+wait_service || { echo 'Old service did not restart; backup retained.' >&2; exit 1; }
+start_console_menu "$uid" || echo 'Old service recovered; open the menu manually if needed.' >&2
+echo "Old files, mode and service restored. Backup retained at $BACKUP."
+echo 'Package receipts are not rolled back. Inspect recovery before removing the backup.'
