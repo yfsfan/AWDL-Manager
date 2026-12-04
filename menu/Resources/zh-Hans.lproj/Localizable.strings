@@ -31,3 +31,11 @@
 "Review the report before sharing it." = "分享前请检查报告内容。";
 "Diagnostics not copied" = "未能复制诊断信息";
 "Please try again." = "请重试。";
+"Network" = "网络";
+"Service" = "后台服务";
+"Ethernet" = "有线";
+"Enabled" = "开启";
+"Disabled" = "关闭";
+"Running" = "运行中";
+"Unavailable" = "不可用";
+"Checking…" = "检查中…";

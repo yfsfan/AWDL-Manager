@@ -31,3 +31,11 @@
 "Review the report before sharing it." = "Review the report before sharing it.";
 "Diagnostics not copied" = "Diagnostics not copied";
 "Please try again." = "Please try again.";
+"Network" = "Network";
+"Service" = "Service";
+"Ethernet" = "Ethernet";
+"Enabled" = "Enabled";
+"Disabled" = "Disabled";
+"Running" = "Running";
+"Unavailable" = "Unavailable";
+"Checking…" = "Checking…";

@@ -31,3 +31,11 @@
 "Review the report before sharing it." = "Revise el informe antes de compartirlo.";
 "Diagnostics not copied" = "No se pudo copiar el diagnóstico";
 "Please try again." = "Inténtelo de nuevo.";
+"Network" = "Red";
+"Service" = "Servicio";
+"Ethernet" = "Ethernet";
+"Enabled" = "Activado";
+"Disabled" = "Desactivado";
+"Running" = "En ejecución";
+"Unavailable" = "No disponible";
+"Checking…" = "Comprobando…";

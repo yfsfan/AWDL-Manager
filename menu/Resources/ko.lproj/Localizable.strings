@@ -31,3 +31,11 @@
 "Review the report before sharing it." = "공유하기 전에 보고서를 검토하세요.";
 "Diagnostics not copied" = "진단 정보를 복사하지 못했습니다";
 "Please try again." = "다시 시도하세요.";
+"Network" = "네트워크";
+"Service" = "서비스";
+"Ethernet" = "유선";
+"Enabled" = "켜짐";
+"Disabled" = "꺼짐";
+"Running" = "실행 중";
+"Unavailable" = "사용 불가";
+"Checking…" = "확인 중…";

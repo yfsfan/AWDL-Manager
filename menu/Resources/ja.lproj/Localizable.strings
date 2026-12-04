@@ -31,3 +31,11 @@
 "Review the report before sharing it." = "共有前にレポートを確認してください。";
 "Diagnostics not copied" = "診断情報をコピーできませんでした";
 "Please try again." = "もう一度お試しください。";
+"Network" = "ネットワーク";
+"Service" = "サービス";
+"Ethernet" = "有線";
+"Enabled" = "有効";
+"Disabled" = "無効";
+"Running" = "稼働中";
+"Unavailable" = "利用不可";
+"Checking…" = "確認中…";
