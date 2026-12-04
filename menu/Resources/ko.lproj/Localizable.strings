@@ -26,3 +26,8 @@
 "Network: Wi-Fi" = "네트워크: Wi-Fi";
 "Network: Ethernet" = "네트워크: 유선";
 "Only the active administrator can change modes. Check the service, or use the sudo CLI." = "현재 로그인한 관리자만 모드를 변경할 수 있습니다. 서비스를 확인하거나 sudo CLI를 사용하세요.";
+"Copy Diagnostics" = "진단 정보 복사";
+"Diagnostics copied" = "진단 정보가 복사되었습니다";
+"Review the report before sharing it." = "공유하기 전에 보고서를 검토하세요.";
+"Diagnostics not copied" = "진단 정보를 복사하지 못했습니다";
+"Please try again." = "다시 시도하세요.";

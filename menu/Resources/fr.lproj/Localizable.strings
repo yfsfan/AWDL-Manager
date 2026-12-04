@@ -26,3 +26,8 @@
 "Network: Wi-Fi" = "Réseau : Wi-Fi";
 "Network: Ethernet" = "Réseau : Ethernet";
 "Only the active administrator can change modes. Check the service, or use the sudo CLI." = "Seul l’administrateur actif peut changer de mode. Vérifiez le service ou utilisez la CLI avec sudo.";
+"Copy Diagnostics" = "Copier le diagnostic";
+"Diagnostics copied" = "Diagnostic copié";
+"Review the report before sharing it." = "Vérifiez le rapport avant de le partager.";
+"Diagnostics not copied" = "Diagnostic non copié";
+"Please try again." = "Veuillez réessayer.";

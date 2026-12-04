@@ -26,3 +26,8 @@
 "Network: Wi-Fi" = "ネットワーク：Wi-Fi";
 "Network: Ethernet" = "ネットワーク：有線";
 "Only the active administrator can change modes. Check the service, or use the sudo CLI." = "現在ログイン中の管理者のみモードを変更できます。サービスを確認するか sudo CLI を使用してください。";
+"Copy Diagnostics" = "診断情報をコピー";
+"Diagnostics copied" = "診断情報をコピーしました";
+"Review the report before sharing it." = "共有前にレポートを確認してください。";
+"Diagnostics not copied" = "診断情報をコピーできませんでした";
+"Please try again." = "もう一度お試しください。";

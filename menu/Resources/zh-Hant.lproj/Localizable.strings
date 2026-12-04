@@ -26,3 +26,8 @@
 "Network: Wi-Fi" = "網路：Wi-Fi";
 "Network: Ethernet" = "網路：有線";
 "Only the active administrator can change modes. Check the service, or use the sudo CLI." = "僅目前登入的管理員可切換模式。請檢查背景服務，或使用 sudo 指令。";
+"Copy Diagnostics" = "複製診斷資訊";
+"Diagnostics copied" = "診斷資訊已複製";
+"Review the report before sharing it." = "分享前請檢查報告內容。";
+"Diagnostics not copied" = "未能複製診斷資訊";
+"Please try again." = "請重試。";
