@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.3.0 preview (development)
-- Borderless 2×2 AW/DL status monogram (solid up, dim down, AW / ? for unknown), with optional expanded mode display and accessible exact status.
+- Borderless 2×2 AW/DL status monogram (solid up, dim down, AW / ? for unknown), with optional short mode token, shared icon/text opacity, and accessible exact status.
 - Native app icon generated during build; on-demand, read-only interface inspection in menu.
 - On-demand Copy Diagnostics; existing unified logs retained, no history or suppression counters.
 - Narrow local mode-control IPC for the active console administrator; removes repeated AppleScript elevation. Real-machine authorization tests pending.

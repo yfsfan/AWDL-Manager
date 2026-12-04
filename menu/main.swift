@@ -36,21 +36,32 @@ private func savedMode() -> Mode? {
 }
 
 
-// A compact, borderless monogram. Unknown uses a distinct AW / ? silhouette.
-private func monogram(_ up: Bool?) -> NSImage {
-    let image = NSImage(size: NSSize(width: 19, height: 19), flipped: false) { _ in
-        let alpha: CGFloat = up == false ? 0.48 : 1.0
+// A compact, borderless monogram. The optional mode label is drawn into
+// the same template image, so both share opacity, appearance and alignment.
+private func monogram(_ up: Bool?, label: String? = nil) -> NSImage {
+    let alpha: CGFloat = up == false ? 0.48 : 1.0
+    let color = NSColor.black.withAlphaComponent(alpha)
+    let labelAttrs: [NSAttributedString.Key: Any] = [
+        .font: NSFont.menuBarFont(ofSize: 0),
+        .foregroundColor: color
+    ]
+    let labelSize = label.map { ($0 as NSString).size(withAttributes: labelAttrs) } ?? .zero
+    let width: CGFloat = label == nil ? 19 : 22 + ceil(labelSize.width)
+    let image = NSImage(size: NSSize(width: width, height: 19), flipped: false) { _ in
         let glyphs: [(String, CGFloat, CGFloat, CGFloat)] = up == nil
             ? [("A", 4.75, 13.75, 9), ("W", 14.25, 13.75, 9), ("?", 9.5, 4.75, 10)]
             : [("A", 4.75, 13.75, 9), ("W", 14.25, 13.75, 9), ("D", 4.75, 4.75, 9), ("L", 14.25, 4.75, 9)]
         for (letter, x, y, fontSize) in glyphs {
             let attrs: [NSAttributedString.Key: Any] = [
                 .font: NSFont.monospacedSystemFont(ofSize: fontSize, weight: .bold),
-                .foregroundColor: NSColor.black.withAlphaComponent(alpha)
+                .foregroundColor: color
             ]
             let s = letter as NSString
             let size = s.size(withAttributes: attrs)
             s.draw(at: NSPoint(x: x - size.width / 2, y: y - size.height / 2), withAttributes: attrs)
+        }
+        if let label = label {
+            (label as NSString).draw(at: NSPoint(x: 22, y: (19 - labelSize.height) / 2), withAttributes: labelAttrs)
         }
         return true
     }
@@ -60,6 +71,15 @@ private func monogram(_ up: Bool?) -> NSImage {
 private let enabledIcon = monogram(true)
 private let disabledIcon = monogram(false)
 private let unknownIcon = monogram(nil)
+// Construct each combined template once. English short tokens are intentional
+// even in localized menus; full localized mode names remain in the tooltip.
+private let detailedIcons: [String: [NSImage]] = {
+    var images: [String: [NSImage]] = [:]
+    for label in ["auto", "block", "allow", "?"] {
+        images[label] = [monogram(true, label: label), monogram(false, label: label), monogram(nil, label: label)]
+    }
+    return images
+}()
 private let helper = "/Library/PrivilegedHelperTools/io.github.awdlmanager/awdl-manager"
 private let daemonPlist = "/Library/LaunchDaemons/io.github.awdlmanager.plist"
 private func networkArguments() -> [String] {
@@ -131,9 +151,11 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let mode = savedMode()
         let detail = UserDefaults.standard.bool(forKey: "ShowDetailedMenuBar")
         item.length = detail ? NSStatusItem.variableLength : NSStatusItem.squareLength
-        item.button?.image = up == true ? enabledIcon : (up == false ? disabledIcon : unknownIcon)
-        item.button?.imagePosition = detail ? .imageLeading : .imageOnly
-        item.button?.title = detail ? (up == true ? "↑" : (up == false ? "↓" : "?")) + " " + (mode?.title ?? L("Unknown")) : ""
+        let index = up == nil ? 2 : (up == true ? 0 : 1)
+        let compact = up == true ? enabledIcon : (up == false ? disabledIcon : unknownIcon)
+        item.button?.title = ""
+        item.button?.imagePosition = .imageOnly
+        item.button?.image = detail ? (detailedIcons[mode?.rawValue ?? "?"]?[index] ?? compact) : compact
         detailItem.state = detail ? .on : .off
         status.title = up == nil ? L("AWDL: Unknown") : (up == true ? L("AWDL: Enabled") : L("AWDL: Disabled"))
         let description = status.title + " · " + (mode?.title ?? L("Unknown"))
