@@ -1,10 +1,12 @@
 # AWDL Manager for macOS
 
-**v0.2.0 — experimental package and menu-bar preview.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
+**v0.3.0 — development preview; not yet ready for installation.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
 
 [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md)
 
 ## Features
+
+The compact borderless AW/DL monogram is the default. Full-opacity letters mean the AWDL interface is up; dim letters mean down, and intermediate opacity means unknown. Open the menu or use its tooltip for exact status. Optional expanded display shows mode. Network inspection runs only when opening the menu and uses the same route classifiers; it is a separate live diagnostic, not a daemon acknowledgment. A native app icon is generated offline during package builds.
 
 - Automatic mode: suppress AWDL on a recognized Wi-Fi route, allow it on a recognized wired route, and leave it unchanged if the route is unknown.
 - Explicit Block and Allow modes; status in the menu bar.
@@ -28,7 +30,7 @@ macOS 13 or later is the build target. Actual compatibility across versions and 
 Build from the reviewed branch:
 
 ```sh
-git clone --branch v0.2-preview https://github.com/yfsfan/AWDL-Manager.git
+git clone --branch v0.3-preview https://github.com/yfsfan/AWDL-Manager.git
 cd AWDL-Manager
 make test
 make pkg
@@ -36,8 +38,8 @@ make pkg
 
 Expected outputs in `build/dist/`:
 
-- `AWDL-Manager-0.2.0-preview.pkg`
-- `AWDL-Manager-Uninstall-0.2.0-preview.pkg`
+- `AWDL-Manager-0.3.0-preview.pkg`
+- `AWDL-Manager-Uninstall-0.3.0-preview.pkg`
 - `SHA256SUMS.txt`
 
 Check the downloaded files against the checksums. A matching checksum establishes integrity, not developer identity.

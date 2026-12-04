@@ -20,3 +20,9 @@
 "Login setting not changed" = "Configuración de inicio no modificada";
 "Check your macOS login items settings." = "Comprueba los ítems de inicio de macOS.";
 "OK" = "Aceptar";
+"Show Mode in Menu Bar" = "Mostrar modo en la barra de menús";
+"Unknown" = "Desconocido";
+"Network: Unknown" = "Red: Desconocida";
+"Checking network…" = "Comprobando red…";
+"Network: Wi-Fi" = "Red: Wi-Fi";
+"Network: Ethernet" = "Red: Ethernet";

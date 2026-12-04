@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 preview (development)
+- Borderless 2×2 AW/DL status monogram, with optional expanded mode display and accessible exact status.
+- Native app icon generated during build; on-demand, read-only interface inspection in menu.
+- Existing AWDL decision loop and discovery algorithms unchanged. Authorization and upgrade work are separate milestones.
+
 ## 0.2.0 preview (development)
 - Automatic IPv4 gateway and physical interface discovery.
 - Native localized menu with separate login startup control; system daemon retains boot startup.

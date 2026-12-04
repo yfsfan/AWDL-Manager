@@ -20,3 +20,9 @@
 "Login setting not changed" = "Login setting not changed";
 "Check your macOS login items settings." = "Check your macOS login items settings.";
 "OK" = "OK";
+"Show Mode in Menu Bar" = "Show Mode in Menu Bar";
+"Unknown" = "Unknown";
+"Network: Unknown" = "Network: Unknown";
+"Checking network…" = "Checking network…";
+"Network: Wi-Fi" = "Network: Wi-Fi";
+"Network: Ethernet" = "Network: Ethernet";

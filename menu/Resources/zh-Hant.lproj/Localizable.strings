@@ -20,3 +20,9 @@
 "Login setting not changed" = "登入設定未變更";
 "Check your macOS login items settings." = "請檢查 macOS 登入項目設定。";
 "OK" = "確定";
+"Show Mode in Menu Bar" = "在選單列顯示模式";
+"Unknown" = "未知";
+"Network: Unknown" = "網路：未知";
+"Checking network…" = "正在檢查網路…";
+"Network: Wi-Fi" = "網路：Wi-Fi";
+"Network: Ethernet" = "網路：有線";

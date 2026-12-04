@@ -20,3 +20,9 @@
 "Login setting not changed" = "Anmeldeeinstellung nicht geändert";
 "Check your macOS login items settings." = "macOS-Anmeldeobjekte prüfen.";
 "OK" = "OK";
+"Show Mode in Menu Bar" = "Modus in Menüleiste anzeigen";
+"Unknown" = "Unbekannt";
+"Network: Unknown" = "Netzwerk: Unbekannt";
+"Checking network…" = "Netzwerk wird geprüft…";
+"Network: Wi-Fi" = "Netzwerk: WLAN";
+"Network: Ethernet" = "Netzwerk: Ethernet";

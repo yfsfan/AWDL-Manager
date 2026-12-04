@@ -43,6 +43,38 @@ private func savedMode() -> Mode? {
     return Mode(rawValue: data.trimmingCharacters(in: .whitespacesAndNewlines))
 }
 
+
+// A compact, borderless, two-by-two monogram. Template images adapt to
+// menu-bar appearance; weight/opacity distinguish state without extra width.
+private func monogram(_ up: Bool?) -> NSImage {
+    let image = NSImage(size: NSSize(width: 19, height: 19), flipped: false) { _ in
+        let weight: NSFont.Weight = up == true ? .bold : .medium
+        let font = NSFont.monospacedSystemFont(ofSize: 9.0, weight: weight)
+        let alpha: CGFloat = up == true ? 1.0 : (up == false ? 0.48 : 0.68)
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black.withAlphaComponent(alpha)]
+        for (letter, x, y) in [("A", 4.75, 13.75), ("W", 14.25, 13.75), ("D", 4.75, 4.75), ("L", 14.25, 4.75)] {
+            let s = letter as NSString
+            let size = s.size(withAttributes: attrs)
+            s.draw(at: NSPoint(x: x - size.width / 2, y: y - size.height / 2), withAttributes: attrs)
+        }
+        return true
+    }
+    image.isTemplate = true
+    return image
+}
+private let enabledIcon = monogram(true)
+private let disabledIcon = monogram(false)
+private let unknownIcon = monogram(nil)
+private let helper = "/Library/PrivilegedHelperTools/io.github.awdlmanager/awdl-manager"
+private let daemonPlist = "/Library/LaunchDaemons/io.github.awdlmanager.plist"
+private func networkArguments() -> [String] {
+    guard let data = try? Data(contentsOf: URL(fileURLWithPath: daemonPlist)),
+          let dict = (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)) as? [String: Any],
+          let args = dict["ProgramArguments"] as? [String],
+          args.count == 4 else { return ["--inspect-network"] }
+    return ["--inspect-network"] + Array(args.dropFirst())
+}
+
 final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var item: NSStatusItem!
     private let menu = NSMenu()
@@ -51,6 +83,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var modeItems: [Mode: NSMenuItem] = [:]
     private let status = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let serviceStatus = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let networkStatus = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let detailItem = NSMenuItem(title: L("Show Mode in Menu Bar"), action: #selector(toggleDetail), keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // A login agent and a manually opened app must not both show a menu.
@@ -59,11 +93,14 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             NSApp.terminate(nil)
             return
         }
-        item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.menu = menu
         menu.delegate = self
         status.isEnabled = false
         serviceStatus.isEnabled = false
+        networkStatus.isEnabled = false
+        networkStatus.title = L("Network: Unknown")
+        menu.addItem(networkStatus)
         menu.addItem(status)
         menu.addItem(serviceStatus)
         menu.addItem(.separator())
@@ -75,6 +112,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(m)
         }
         menu.addItem(.separator())
+        detailItem.target = self
+        menu.addItem(detailItem)
         add(L("Enable Menu at Login"), #selector(enableLogin))
         add(L("Disable Menu at Login"), #selector(disableLogin))
         menu.addItem(.separator())
@@ -93,16 +132,34 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func refresh() {
         let up = awdlUp()
         let mode = savedMode()
-        item.button?.title = up == nil ? "AWDL ?" : (up == true ? "AWDL ↑" : "AWDL ↓")
-        item.button?.toolTip = L("AWDL Manager")
+        let detail = UserDefaults.standard.bool(forKey: "ShowDetailedMenuBar")
+        item.length = detail ? NSStatusItem.variableLength : NSStatusItem.squareLength
+        item.button?.image = up == true ? enabledIcon : (up == false ? disabledIcon : unknownIcon)
+        item.button?.imagePosition = detail ? .imageLeading : .imageOnly
+        item.button?.title = detail ? (up == true ? "↑" : (up == false ? "↓" : "?")) + " " + (mode?.title ?? L("Unknown")) : ""
+        detailItem.state = detail ? .on : .off
         status.title = up == nil ? L("AWDL: Unknown") : (up == true ? L("AWDL: Enabled") : L("AWDL: Disabled"))
+        let description = status.title + " · " + (mode?.title ?? L("Unknown"))
+        item.button?.toolTip = description
+        item.button?.setAccessibilityLabel(description)
         for (key, m) in modeItems {
             m.state = mode == key ? .on : .off
             m.isEnabled = !busy && mode != nil
         }
     }
+    @objc private func toggleDetail() {
+        UserDefaults.standard.set(!UserDefaults.standard.bool(forKey: "ShowDetailedMenuBar"), forKey: "ShowDetailedMenuBar")
+        refresh()
+    }
     func menuWillOpen(_ menu: NSMenu) {
         refresh()
+        networkStatus.title = L("Checking network…")
+        run(helper, networkArguments()) { [weak self] code, output in
+            let fields = output.split(whereSeparator: { $0.isWhitespace })
+            guard code == 0, fields.count == 2 else { self?.networkStatus.title = L("Network: Unknown"); return }
+            let type = fields[0] == "wifi" ? L("Network: Wi-Fi") : (fields[0] == "wired" ? L("Network: Ethernet") : L("Network: Unknown"))
+            self?.networkStatus.title = type + (fields[1] == "-" ? "" : " · " + String(fields[1]))
+        }
         serviceStatus.title = L("Checking service…")
         // This check is intentionally performed only when opening the menu.
         run("/bin/launchctl", ["print", service]) { [weak self] code, output in

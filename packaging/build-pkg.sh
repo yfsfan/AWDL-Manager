@@ -26,6 +26,8 @@ printf 'auto\n' > "$helper/mode"
 /usr/bin/install -m 644 packaging/io.github.awdlmanager.menu.plist "$root/Library/LaunchAgents/io.github.awdlmanager.menu.plist"
 /usr/bin/install -m 644 menu/Info.plist "$app/Contents/Info.plist"
 /bin/cp -R menu/Resources/. "$app/Contents/Resources/"
+/usr/bin/xcrun swift packaging/make-icon.swift "$work/AWDLManager.iconset"
+/usr/bin/iconutil -c icns "$work/AWDLManager.iconset" -o "$app/Contents/Resources/AWDLManager.icns"
 /usr/bin/codesign --force --sign - "$helper/awdl-manager"
 /usr/bin/codesign --force --sign - "$app"
 /usr/bin/codesign --verify --strict "$helper/awdl-manager"
@@ -45,11 +47,11 @@ cat > "$work/components.plist" <<'EOF'
 <key>BundleOverwriteAction</key><string>upgrade</string>
 </dict></array></plist>
 EOF
-/usr/bin/pkgbuild --root "$root" --component-plist "$work/components.plist" --scripts packaging/scripts --identifier io.github.awdlmanager.pkg --version 0.2.0 --install-location / --ownership recommended build/dist/AWDL-Manager-0.2.0-preview.pkg
+/usr/bin/pkgbuild --root "$root" --component-plist "$work/components.plist" --scripts packaging/scripts --identifier io.github.awdlmanager.pkg --version 0.3.0 --install-location / --ownership recommended build/dist/AWDL-Manager-0.3.0-preview.pkg
 /usr/bin/install -m 755 uninstall.sh "$work/uninstall/postinstall"
-/usr/bin/pkgbuild --nopayload --scripts "$work/uninstall" --identifier io.github.awdlmanager.uninstall --version 0.2.0 build/dist/AWDL-Manager-Uninstall-0.2.0-preview.pkg
+/usr/bin/pkgbuild --nopayload --scripts "$work/uninstall" --identifier io.github.awdlmanager.uninstall --version 0.3.0 build/dist/AWDL-Manager-Uninstall-0.3.0-preview.pkg
 # Verify package structure without installing either package.
-/usr/sbin/pkgutil --expand build/dist/AWDL-Manager-0.2.0-preview.pkg "$work/expanded"
-/usr/sbin/pkgutil --expand build/dist/AWDL-Manager-Uninstall-0.2.0-preview.pkg "$work/expanded-uninstall"
+/usr/sbin/pkgutil --expand build/dist/AWDL-Manager-0.3.0-preview.pkg "$work/expanded"
+/usr/sbin/pkgutil --expand build/dist/AWDL-Manager-Uninstall-0.3.0-preview.pkg "$work/expanded-uninstall"
 (cd build/dist && /usr/bin/shasum -a 256 ./*.pkg > SHA256SUMS.txt)
 printf 'Unsigned preview packages: %s/build/dist\n' "$PWD"

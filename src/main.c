@@ -116,7 +116,25 @@ static int open_route_socket(void) {
     int f=fcntl(fd,F_GETFL); if(f<0 || fcntl(fd,F_SETFL,f|O_NONBLOCK)<0 || fcntl(fd,F_SETFD,FD_CLOEXEC)<0) {close(fd);return -1;}
     return fd;
 }
+/* Read-only diagnostic: same route and interface classifiers as the daemon.
+ * This runs unprivileged only on menu open, never alters policy or AWDL. */
+static int inspect_network(int argc, char **argv) {
+    bool explicit_config=argc==5;
+    if(argc!=2 && !explicit_config) return 2;
+    if(explicit_config && !valid_config(argv[2],argv[3],argv[4])) return 2;
+    SCDynamicStoreRef store=explicit_config?NULL:SCDynamicStoreCreate(NULL,CFSTR("AWDLManagerInspect"),NULL,NULL);
+    char gateway[INET_ADDRSTRLEN], iface[16]="-";
+    const char *probe=explicit_config?argv[2]:(discover_router(store,gateway,sizeof gateway)?gateway:NULL);
+    short f; link_t link=LINK_UNKNOWN;
+    if(probe && valid_target(probe) && route_iface(probe,iface) && interface_flags(iface,&f) && (f&IFF_UP) && (f&IFF_RUNNING))
+        link=explicit_config?classify(iface,argv[3],argv[4]):discover_link(iface);
+    if(store) CFRelease(store);
+    printf("%s %s\n",link==LINK_WIFI?"wifi":link==LINK_WIRED?"wired":"unknown",valid_iface(iface)?iface:"-");
+    return 0;
+}
+
 int main(int argc,char **argv) {
+    if(argc>=2 && !strcmp(argv[1],"--inspect-network")) return inspect_network(argc,argv);
     bool automatic=argc==1 || (argc==2 && !strcmp(argv[1],"--auto-detect"));
     bool validate=argc==5 && !strcmp(argv[1],"--validate");
     int i=validate?2:1;
