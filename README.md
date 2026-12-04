@@ -102,6 +102,6 @@ The uninstaller stops the daemon, removes its known files and menu application, 
 
 ## Validation
 
-See [testing](docs/TESTING.md), [security](SECURITY.md) and [changelog](CHANGELOG.md). v0.1's manually configured wired/Wi-Fi policy and repeated AWDL suppression were observed working on an Apple Silicon Mac. Initial v0.3 Apple Silicon tests also cover VPN route fallback, password-free administrator changes, package upgrade, menu restoration, and diagnostics. Login/boot lifecycle, unauthorized callers, failure recovery, uninstall and broader compatibility remain to be validated. Do not treat this preview as a stable, audited or notarized release.
+See [testing](docs/TESTING.md), [security](SECURITY.md) and [changelog](CHANGELOG.md). v0.1's manually configured wired/Wi-Fi policy and repeated AWDL suppression were observed working on an Apple Silicon Mac. Initial v0.3 Apple Silicon tests also cover VPN route fallback, password-free administrator changes, package upgrade, menu restoration, diagnostics, initial unauthorized caller rejection, reboot, wired sleep/wake, uninstall and reinstall. Broader authorization, sleep/wake, failure recovery and compatibility remain to be validated. Do not treat this preview as a stable, audited or notarized release.
 
 MIT License. Not affiliated with Apple.
