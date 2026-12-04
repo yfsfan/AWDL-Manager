@@ -4,7 +4,7 @@
 
 `make test` checks policy modes, explicit interface matching (including VPN/unknown), and BSD route-output parsing. `make` builds the daemon on macOS. CI configuration compiles on `macos-latest`, checks scripts and validates example arguments. It does not install a root daemon or alter networking.
 
-## Physical Mac acceptance tests (pending)
+## Physical Mac acceptance test procedure
 
 Use a local terminal, not a sole remote-access path. Keep original network settings and a recovery terminal available. Record OS version, route interface, AWDL mode/flags, and timestamps. Do not expose private addresses or MAC addresses in public logs.
 
@@ -18,7 +18,7 @@ Use a local terminal, not a sole remote-access path. Keep original network setti
 
 ## Known gaps
 
-No real macOS daemon runtime, wake, Ethernet/Thunderbolt/VPN integration, root installation or energy measurements have been completed in the initial development environment. CI is provided but not yet run. Do not label this stable until those checks pass.
+The CI and single-Mac observations below do not establish broad hardware or OS compatibility, security audit, sustained energy impact, complete failure recovery or sleep/wake reliability. Keep the preview designation until release acceptance is completed.
 
 ## v0.2 acceptance checklist
 
@@ -29,11 +29,25 @@ No real macOS daemon runtime, wake, Ethernet/Thunderbolt/VPN integration, root i
 - Confirm menu localization, no unrelated traffic or file modifications. Test existing-install refusal, uninstall package and reinstall; verify launchd jobs and AWDL restoration.
 - Test sleep/wake, restart, login/logout, and latency over at least 30 minutes of normal operation. Compare with v0.1; a single CPU snapshot is not an energy measurement.
 
-v0.1 real-Mac evidence: wired/Wi-Fi switching and repeated AWDL suppression observed, daemon running without exit, one RSS snapshot ~1.33 MiB and CPU 0.0%. No v0.2 runtime or package install evidence yet.
+v0.1 real-Mac evidence: wired/Wi-Fi switching and repeated AWDL suppression observed, daemon running without exit, one RSS snapshot ~1.33 MiB and CPU 0.0%. v0.2 PKG installation, manual modes and wired/Wi-Fi switching were subsequently observed on one Apple Silicon Mac.
 
-## v0.3 real-machine authorization acceptance (not yet run)
+## v0.3 real-machine authorization acceptance
 
 Use a disposable test Mac or a backed-up test machine. Do not run these steps on an unrelated production installation. After installing a reviewed preview, use the active console administrator to switch Auto, Block and Allow through the menu and confirm that no elevation UI appears, the root-owned mode file contains the selected value, and the AWDL policy applies. Confirm a standard account cannot change mode, an inactive administrator via an independent login cannot change mode, malformed requests fail, and a stalled client does not stop the daemon from reconciling. Use the root CLI as fallback. Repeat TBT unplug/replug in Auto, and verify no persistent process was added. Record resource and startup checks before/after. CI validates build, parser and packaging only; it does not install the root service or establish this boundary.
+
+## v0.3 observed acceptance — December 4, 2026
+
+Single Apple Silicon Mac, macOS 27.2.1, tester-reported observations; no claim of Intel runtime coverage.
+
+- CI run [47281983602](https://github.com/yfsfan/AWDL-Manager/actions/runs/47281983602), build `22e9118`: success.
+- Initial v0.2 to v0.3 PKG upgrade succeeded after quitting the old menu; later v0.3 preview upgrade succeeded with the old menu running, and the new menu automatically appeared.
+- Saved Automatic mode observed after upgrade; active administrator reported successful password-free manual mode changes. Unauthorized callers remain to be tested.
+- VPN physical gateway fallback: tester reported correct wired/Wi-Fi identification on cable insertion and removal; no broad VPN compatibility claim.
+- Compact monogram, short mode labels and three-column native panel observed in use.
+- Copy Diagnostics returned version, OS, architecture, Ethernet interface, automatic mode, UP flag, running service and login override without raw logs or personal identifiers.
+- Latest Activity Monitor snapshot: menu 25.4 MB, daemon 3.1 MB, combined displayed values 28.5 MB. This is a point-in-time memory reading, not a long-term energy test or a like-for-like physical footprint comparison.
+
+Remaining: authorization denial tests (including standard active console user and inactive administrator), reboot/login lifecycle, sleep/wake, sustained Wi-Fi suppression and energy measurements, uninstall, recovery fault injection on a disposable machine, additional hardware/OS coverage and final release review.
 
 ## On-demand diagnostics
 
