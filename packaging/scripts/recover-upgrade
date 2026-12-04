@@ -14,7 +14,7 @@ secure_dir "$DIR" || exit 1
 # Refuse a foreign or unsafe bundle instead of recursively removing it.
 if [[ -e "$APP" || -L "$APP" ]]; then secure_app "$APP" || { echo 'Unexpected app bundle; backup retained.' >&2; exit 1; }; fi
 uid=$(/usr/bin/stat -f '%u' /dev/console)
-if [[ "$uid" =~ ^[0-9]+$ ]] && (( uid>=500 )); then stop_service "gui/$uid/$LABEL.menu"; fi
+stop_console_menu "$uid" || { echo "Could not stop the menu safely; backup retained." >&2; exit 1; }
 stop_service "system/$LABEL"
 if [[ -S "$DIR/control.sock" && ! -L "$DIR/control.sock" ]]; then /bin/rm -f "$DIR/control.sock"; fi
 for p in "$DIR/awdl-manager" "$DIR/awdlctl" "$DIR/mode" "$DAEMON" "$AGENT"; do
@@ -30,6 +30,6 @@ if [[ -d "$APP" ]]; then /bin/rm -rf "$APP"; fi
 secure_app "$APP"
 /bin/launchctl bootstrap system "$DAEMON"
 wait_service || { echo 'Old service did not restart; backup retained.' >&2; exit 1; }
-restart_saved_agent || echo 'Old service recovered; open the menu manually if needed.' >&2
+start_console_menu "$uid" || echo 'Old service recovered; open the menu manually if needed.' >&2
 echo "Old files, mode and service restored. Backup retained at $BACKUP."
 echo 'Package receipts are not rolled back. Inspect recovery before removing the backup.'

@@ -36,9 +36,17 @@ printf '%s\n' "$receipt" | /usr/bin/grep -Eq '^version: 0\.[23]\.0$' || { echo '
 [[ $(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:0' "$DAEMON") == "$DIR/awdl-manager" &&
    $(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:1' "$DAEMON") == --auto-detect ]] || exit 1
 if /usr/libexec/PlistBuddy -c 'Print :ProgramArguments:2' "$DAEMON" >/dev/null 2>&1; then exit 1; fi
-if /usr/bin/pgrep -x AWDLManager >/dev/null 2>&1; then
-  echo 'Quit AWDL Manager menus in all user sessions before upgrading.' >&2; exit 1
-fi
+# Validate the fixed agent executable before managing its GUI job.
+[[ $(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:0' "$AGENT") == "$APP/Contents/MacOS/AWDLManager" ]] || exit 1
+if /usr/libexec/PlistBuddy -c 'Print :ProgramArguments:1' "$AGENT" >/dev/null 2>&1; then exit 1; fi
+uid=$(/usr/bin/stat -f '%u' /dev/console)
+snapshot=$(menu_processes)
+while read -r pid owner; do
+  [[ -n "$pid" ]] || continue
+  if [[ "$owner" != "$uid" || ! "$uid" =~ ^[0-9]+$ ]] || (( uid<500 )); then
+    echo 'Sign out other AWDL Manager GUI sessions before upgrading.' >&2; exit 1
+  fi
+done <<< "$snapshot"
 umask 077
 /bin/mkdir -m 700 "$BACKUP"
 # Preserve old binaries, mode, launchd definitions and app. Do not copy the
@@ -58,7 +66,7 @@ printf '%s\n' "$flag" > "$BACKUP/agent-registered"
 valid_backup || exit 1
 # Backup complete: if stopping or subsequent preparation fails, restore it.
 trap 'rc=$?; if ((rc!=0)); then /bin/bash "$BACKUP/recover-upgrade" || true; fi' EXIT
-if (( flag==1 )); then stop_service "gui/$uid/$LABEL.menu"; fi
+stop_console_menu "$uid" || { echo "Could not stop the current AWDL Manager menu safely." >&2; exit 1; }
 stop_service "system/$LABEL"
 # Capture the last persisted mode after the old daemon has stopped.
 valid_mode "$DIR/mode"

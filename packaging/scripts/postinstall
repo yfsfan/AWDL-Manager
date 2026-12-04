@@ -32,12 +32,8 @@ valid_mode "$DIR/mode"
 wait_service
 [[ -S "$DIR/control.sock" && ! -L "$DIR/control.sock" ]] || exit 1
 # Preserve launchd per-user disabled override and application preferences.
-if (( upgrade==1 )); then
-  restart_saved_agent || echo 'Menu not restarted; open it manually if desired.' >&2
-else
-  uid=$(/usr/bin/stat -f '%u' /dev/console)
-  if [[ "$uid" =~ ^[0-9]+$ ]] && (( uid>=500 )); then /bin/launchctl bootstrap "gui/$uid" "$AGENT" 2>/dev/null || true; fi
-fi
+uid=$(/usr/bin/stat -f '%u' /dev/console)
+start_console_menu "$uid" || echo 'Menu not restarted; open AWDL Manager manually if desired.' >&2
 trap - EXIT
 if (( upgrade==1 )); then /bin/rm -rf "$BACKUP" || echo "Backup cleanup failed: $BACKUP" >&2; fi
 echo 'AWDL Manager installed. System service starts at boot; menu starts at login if enabled.'

@@ -62,3 +62,66 @@ restart_saved_agent() {
     fi
   fi
 }
+
+# Match the installed executable path, not merely a process name. Refuse
+# other user sessions instead of terminating unrelated or remote users.
+menu_processes() {
+  /bin/ps -axww -o pid=,uid=,comm= | /usr/bin/awk -v path="$APP/Contents/MacOS/AWDLManager" '
+    {pid=$1; uid=$2; sub(/^[[:space:]]*[0-9]+[[:space:]]+[0-9]+[[:space:]]+/,""); if ($0==path) print pid,uid}'
+}
+stop_console_menu() {
+  local uid="$1" pid owner snapshot i
+  snapshot=$(menu_processes) || return 1
+  while read -r pid owner; do
+    [[ -n "$pid" ]] || continue
+    [[ "$uid" =~ ^[0-9]+$ && "$owner" == "$uid" ]] && (( uid>=500 )) || return 1
+  done <<< "$snapshot"
+  if [[ "$uid" =~ ^[0-9]+$ ]] && (( uid>=500 )); then
+    stop_service "gui/$uid/$LABEL.menu" || return 1
+    snapshot=$(menu_processes) || return 1
+    while read -r pid owner; do
+      [[ -n "$pid" ]] || continue
+      [[ "$owner" == "$uid" && "$pid" =~ ^[0-9]+$ ]] || return 1
+      # Re-check the exact path and UID before signaling. Signal only with
+      # the user's privileges, never root's, even in the event of PID reuse.
+      if menu_processes | /usr/bin/grep -Fxq "$pid $uid"; then
+        /usr/bin/sudo -H -u "#$uid" -- /bin/kill -TERM "$pid" 2>/dev/null || true
+      fi
+    done <<< "$snapshot"
+  fi
+  for ((i=0;i<20;i++)); do
+    snapshot=$(menu_processes) || return 1
+    [[ -z "$snapshot" ]] && return 0
+    /bin/sleep 0.25
+  done
+  return 1
+}
+# Respect per-user launchd overrides. Never turn a disabled menu back on.
+# A loaded but exited agent needs kickstart; a booted-out agent needs bootstrap.
+start_console_menu() {
+  local uid="$1" state overrides i snapshot
+  [[ "$uid" =~ ^[0-9]+$ ]] && (( uid>=500 )) || return 0
+  [[ "$uid" == "$(/usr/bin/stat -f '%u' /dev/console)" ]] || return 0
+  overrides=$(/bin/launchctl print-disabled "gui/$uid") || return 1
+  state=$(printf '%s\n' "$overrides" | /usr/bin/awk -v key="\"$LABEL.menu\"" '$1==key && $2=="=>" {print $3}')
+  case "$state" in
+    disabled|true) return 0 ;;
+    enabled|false|"") ;;
+    *) return 1 ;;
+  esac
+  if ! registered "gui/$uid/$LABEL.menu"; then
+    /bin/launchctl bootstrap "gui/$uid" "$AGENT" || return 1
+  fi
+  for ((i=0;i<8;i++)); do
+    snapshot=$(menu_processes) || return 1
+    if printf '%s\n' "$snapshot" | /usr/bin/awk -v uid="$uid" '$2==uid {found=1} END {exit !found}'; then return 0; fi
+    /bin/sleep 0.25
+  done
+  /bin/launchctl kickstart "gui/$uid/$LABEL.menu" || return 1
+  for ((i=0;i<12;i++)); do
+    snapshot=$(menu_processes) || return 1
+    if printf '%s\n' "$snapshot" | /usr/bin/awk -v uid="$uid" '$2==uid {found=1} END {exit !found}'; then return 0; fi
+    /bin/sleep 0.25
+  done
+  return 1
+}

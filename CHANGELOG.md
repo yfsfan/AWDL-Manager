@@ -6,7 +6,7 @@
 - Conservative physical IPv4 gateway fallback for VPN-owned global routes; ambiguous multiple gateways remain unknown.
 - On-demand Copy Diagnostics; existing unified logs retained, no history or suppression counters.
 - Narrow local mode-control IPC for the active console administrator; removes repeated AppleScript elevation. Real-machine authorization tests pending.
-- Existing AWDL decision rules and discovery algorithms unchanged. Adds a guarded PKG-to-PKG upgrade path with saved mode preservation, pre-upgrade backup and best-effort file/service recovery. Real-machine upgrade and interrupted payload tests pending.
+- Existing AWDL decision rules and discovery algorithms unchanged. Adds a guarded PKG-to-PKG upgrade path with saved mode preservation, pre-upgrade backup and best-effort file/service recovery. Initial live upgrade observed with manual menu exit; automatic menu stop/restart and interrupted payload recovery still require real-machine testing.
 
 ## 0.2.0 preview (development)
 - Automatic IPv4 gateway and physical interface discovery.
