@@ -30,6 +30,7 @@ if [[ $uid =~ ^[0-9]+$ ]] && (( uid >= 500 )); then
   /bin/launchctl bootout "gui/$uid/$LABEL.menu" 2>/dev/null || true
 fi
 /bin/rm -f "$AGENT" "$PLIST" "$DIR/awdl-manager" "$DIR/awdlctl" "$DIR/mode"
+if [[ -S "$DIR/control.sock" && ! -L "$DIR/control.sock" ]]; then /bin/rm -f "$DIR/control.sock"; fi
 if [[ -d $DIR ]]; then /bin/rmdir "$DIR" || echo 'Unexpected files left in helper directory.' >&2; fi
 if [[ -d $APP ]]; then /bin/rm -rf "$APP"; fi
 if /usr/sbin/pkgutil --pkg-info io.github.awdlmanager.pkg >/dev/null 2>&1; then /usr/sbin/pkgutil --forget io.github.awdlmanager.pkg >/dev/null || true; fi

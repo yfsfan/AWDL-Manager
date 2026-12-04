@@ -42,6 +42,7 @@ cleanup() {
   if (( code != 0 )); then
     /bin/launchctl bootout "system/$LABEL" 2>/dev/null || true
     /bin/rm -f "$PLIST" "$DIR/awdl-manager" "$DIR/awdlctl" "$DIR/mode"
+    if [[ -S "$DIR/control.sock" && ! -L "$DIR/control.sock" ]]; then /bin/rm -f "$DIR/control.sock"; fi
     /bin/rmdir "$DIR" 2>/dev/null || true
     echo 'Installation failed; attempted rollback.' >&2
   fi
@@ -64,6 +65,10 @@ cat > "$PLIST" <<PLIST_EOF
 <key>KeepAlive</key><true/>
 <key>ThrottleInterval</key><integer>10</integer>
 <key>ProcessType</key><string>Background</string>
+<key>Sockets</key><dict><key>Control</key><dict>
+<key>SockPathName</key><string>/Library/PrivilegedHelperTools/io.github.awdlmanager/control.sock</string>
+<key>SockPathMode</key><integer>438</integer>
+</dict></dict>
 </dict></plist>
 PLIST_EOF
 /usr/sbin/chown root:wheel "$PLIST" "$DIR/mode"

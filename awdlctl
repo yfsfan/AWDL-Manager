@@ -11,7 +11,9 @@ case "$1" in
     /sbin/ifconfig awdl0 | /usr/bin/head -n 1
     ;;
   auto|block|allow)
-    [[ $EUID == 0 ]] || { echo 'Use sudo for mode changes.' >&2; exit 1; }
+    if [[ $EUID != 0 ]]; then
+      exec "$DIR/awdl-manager" --request "$1"
+    fi
     umask 022
     tmp=$(/usr/bin/mktemp "$DIR/.mode.XXXXXX")
     trap '/bin/rm -f "$tmp"' EXIT

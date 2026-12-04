@@ -19,6 +19,7 @@
 #include <syslog.h>
 #include <time.h>
 #include <unistd.h>
+#include "control.h"
 
 #define MODE_PATH "/Library/PrivilegedHelperTools/io.github.awdlmanager/mode"
 #define FALLBACK_MS 5000
@@ -134,6 +135,7 @@ static int inspect_network(int argc, char **argv) {
 }
 
 int main(int argc,char **argv) {
+    if(argc>=2 && !strcmp(argv[1],"--request")) return argc==3?control_request(argv[2]):2;
     if(argc>=2 && !strcmp(argv[1],"--inspect-network")) return inspect_network(argc,argv);
     bool automatic=argc==1 || (argc==2 && !strcmp(argv[1],"--auto-detect"));
     bool validate=argc==5 && !strcmp(argv[1],"--validate");
@@ -148,6 +150,9 @@ int main(int argc,char **argv) {
     struct sigaction sa; memset(&sa,0,sizeof sa); sa.sa_handler=on_signal; sigemptyset(&sa.sa_mask);
     sigaction(SIGTERM,&sa,NULL);sigaction(SIGINT,&sa,NULL);sigaction(SIGHUP,&sa,NULL);
     openlog("AWDLManager",LOG_PID,LOG_DAEMON);
+    int control_fd=control_listener();
+    if(control_fd<0) syslog(LOG_NOTICE,"Mode control socket unavailable; sudo CLI remains available");
+    int64_t next_control=0;
     int fd=-1; int64_t next=0,last=-MIN_INTERVAL_MS; bool pending=true, restored=false;
     action_t previous=ACTION_NONE; mode_t_awdl previous_mode=MODE_UNKNOWN;
     while(!stopping) {
@@ -179,9 +184,18 @@ int main(int argc,char **argv) {
         }
         now=now_ms(); int64_t due=pending?last+MIN_INTERVAL_MS:next;
         int timeout=(int)(due>now?due-now:0); if(timeout>FALLBACK_MS) timeout=FALLBACK_MS;
-        struct pollfd p={.fd=fd,.events=POLLIN}; int r=poll(fd>=0?&p:NULL,fd>=0?1:0,timeout);
-        if(r>0 && (p.revents&(POLLERR|POLLHUP|POLLNVAL))) {close(fd);fd=-1;pending=true;}
-        else if(r>0 && (p.revents&POLLIN)) {
+        bool accept_ready=control_fd>=0 && now>=next_control;
+        if(control_fd>=0 && !accept_ready && next_control-now<timeout) timeout=(int)(next_control-now);
+        struct pollfd p[2]={{.fd=fd,.events=POLLIN},{.fd=accept_ready?control_fd:-1,.events=POLLIN}};
+        int r=poll(p,2,timeout);
+        if(r>0 && (p[1].revents&(POLLERR|POLLHUP|POLLNVAL))) {
+            close(control_fd); control_fd=-1;
+        } else if(r>0 && (p[1].revents&POLLIN)) {
+            if(control_accept(control_fd)) pending=true;
+            next_control=now_ms()+MIN_INTERVAL_MS;
+        }
+        if(r>0 && (p[0].revents&(POLLERR|POLLHUP|POLLNVAL))) {close(fd);fd=-1;pending=true;}
+        else if(r>0 && (p[0].revents&POLLIN)) {
             /* Relevant interface/route changes; bounded drain and debounce. */
             unsigned char buf[8192];
             for(int n=0;n<64;n++) {
@@ -192,6 +206,7 @@ int main(int argc,char **argv) {
         } else if(r<0 && errno!=EINTR) {if(fd>=0)close(fd);fd=-1;pending=true;}
     }
     if(fd>=0) close(fd);
+    if(control_fd>=0) close(control_fd);
     if(store) CFRelease(store);
     closelog();
     return 0;

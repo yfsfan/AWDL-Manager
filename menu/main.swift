@@ -16,14 +16,6 @@ private enum Mode: String, CaseIterable {
         case .allow: return L("Allow AWDL")
         }
     }
-    // Fixed strings only; no user input, shell substitution or arbitrary arguments.
-    var script: String {
-        switch self {
-        case .auto: return "do shell script \"/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl auto\" with administrator privileges"
-        case .block: return "do shell script \"/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl block\" with administrator privileges"
-        case .allow: return "do shell script \"/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl allow\" with administrator privileges"
-        }
-    }
 }
 private func awdlUp() -> Bool? {
     var head: UnsafeMutablePointer<ifaddrs>?
@@ -174,11 +166,11 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !busy, let raw = sender.representedObject as? String, let mode = Mode(rawValue: raw) else { return }
         busy = true
         refresh()
-        run("/usr/bin/osascript", ["-e", mode.script]) { [weak self] code, _ in
+        run(helper, ["--request", mode.rawValue]) { [weak self] code, _ in
             guard let self = self else { return }
             self.busy = false
             self.refresh()
-            if code != 0 { self.alert(L("Mode not changed"), L("Administrator approval was cancelled or the service is unavailable.")) }
+            if code != 0 { self.alert(L("Mode not changed"), L("Only the active administrator can change modes. Check the service, or use the sudo CLI.")) }
         }
     }
     @objc private func enableLogin() { login(true) }
