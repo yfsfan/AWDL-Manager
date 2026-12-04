@@ -4,7 +4,7 @@
 - Borderless 2×2 AW/DL status monogram (solid up, dim down, AW / ? for unknown), with optional expanded mode display and accessible exact status.
 - Native app icon generated during build; on-demand, read-only interface inspection in menu.
 - Narrow local mode-control IPC for the active console administrator; removes repeated AppleScript elevation. Real-machine authorization tests pending.
-- Existing AWDL decision rules and discovery algorithms unchanged. Upgrade work is a separate milestone.
+- Existing AWDL decision rules and discovery algorithms unchanged. Adds a guarded PKG-to-PKG upgrade path with saved mode preservation, pre-upgrade backup and best-effort file/service recovery. Real-machine upgrade and interrupted payload tests pending.
 
 ## 0.2.0 preview (development)
 - Automatic IPv4 gateway and physical interface discovery.

@@ -23,9 +23,9 @@ AWDL is required by some AirDrop, Sidecar, peer-to-peer AirPlay and other Contin
 macOS 13 or later is the build target. Actual compatibility across versions and Macs remains to be tested. Preview packages are unsigned and not notarized. Review the source and verify the build before granting administrator access. Do not disable Gatekeeper or SIP.
 
 1. See [GitHub Actions](https://github.com/yfsfan/AWDL-Manager/actions) for a successful build of the preview branch, and obtain its artifact if available. Alternatively build from source as an ordinary user (Xcode Command Line Tools required only for building).
-2. If v0.1 or another preview is installed, uninstall it first. The package refuses to overwrite an existing installation; in-place upgrade and configuration migration are not implemented.
+2. For a healthy v0.2.0/v0.3.0 PKG installation with automatic discovery, quit all AWDL Manager menu instances and install over the old version. The preview preserves the saved mode and leaves per-user login overrides and preferences untouched. CLI-only, disabled, custom-configured or partial installs are not supported by in-place upgrade. Back up first; real-machine upgrade validation is pending.
 3. Open the installer on the startup disk, authenticate and follow Installer. If macOS blocks the unsigned package, prefer building from reviewed source rather than weakening system security.
-4. The daemon starts in Automatic mode. Open **AWDL Manager** in Applications if the menu does not appear automatically. Menu login startup is enabled by default unless macOS or a previous per-user setting disables it. Installing v0.3 delegates the three fixed mode changes to the active console administrator; no further password should be needed. Any local process under that user identity can request the same three modes; other users are denied. See SECURITY.md.
+4. A fresh install starts in Automatic mode; an upgrade restores the previous mode. Open **AWDL Manager** in Applications if the menu does not appear automatically. Menu login startup is enabled by default unless macOS or a previous per-user setting disables it. Installing v0.3 delegates the three fixed mode changes to the active console administrator; no further password should be needed. Any local process under that user identity can request the same three modes; other users are denied. See SECURITY.md.
 
 Build from the reviewed branch:
 
@@ -43,6 +43,16 @@ Expected outputs in `build/dist/`:
 - `SHA256SUMS.txt`
 
 Check the downloaded files against the checksums. A matching checksum establishes integrity, not developer identity.
+
+## Interrupted upgrade recovery (preview)
+
+The installer backs up the old files before stopping the service. If postinstall fails, it attempts to restore them. If the payload fails before postinstall or installation is interrupted, automatic recovery cannot be guaranteed. Inspect the root-owned backup and, if complete, run:
+
+```sh
+sudo /bin/bash /Library/PrivilegedHelperTools/io.github.awdlmanager.upgrade-backup/recover-upgrade
+```
+
+Recovery restores the previous files and daemon, not Installer receipts. The backup is retained after recovery; review it before removing it or retrying. An unsafe/foreign app path or incomplete backup causes recovery to refuse. Only the supported, healthy PKG upgrade path is in scope.
 
 ## How automatic mode works
 

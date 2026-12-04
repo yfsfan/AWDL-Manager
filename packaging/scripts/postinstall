@@ -2,27 +2,42 @@
 set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 [[ $EUID == 0 && "$3" == / ]] || exit 1
-dir=/Library/PrivilegedHelperTools/io.github.awdlmanager
-daemon=/Library/LaunchDaemons/io.github.awdlmanager.plist
-agent=/Library/LaunchAgents/io.github.awdlmanager.menu.plist
-# Package payload is local and root-owned. Never execute a user's app as root.
-for p in "$dir" "$dir/awdl-manager" "$dir/awdlctl" "$dir/mode" "$daemon" "$agent"; do
-  [[ -e $p && ! -L $p && $(/usr/bin/stat -f '%u' "$p") == 0 ]] || exit 1
-  perm=$(/usr/bin/stat -f '%Lp' "$p")
-  (( (8#$perm & 022) == 0 )) || exit 1
-done
-/usr/bin/plutil -lint "$daemon" "$agent"
-/bin/launchctl enable system/io.github.awdlmanager
-if ! /bin/launchctl bootstrap system "$daemon"; then
-  /bin/launchctl bootout system/io.github.awdlmanager 2>/dev/null || true
-  /sbin/ifconfig awdl0 up 2>/dev/null || true
-  echo 'Service could not start. Use the uninstall package before retrying.' >&2
-  exit 1
+. "$(/usr/bin/dirname "$0")/upgrade-common"
+upgrade=0
+if [[ -e "$BACKUP" || -L "$BACKUP" ]]; then valid_backup || exit 1; upgrade=1; fi
+on_failure() {
+  local rc=$?
+  if (( rc!=0 )); then
+    if (( upgrade==1 )); then
+      /bin/bash "$BACKUP/recover-upgrade" || echo "Recovery incomplete; backup retained at $BACKUP" >&2
+    else
+      /bin/launchctl bootout "system/$LABEL" 2>/dev/null || true
+      /sbin/ifconfig awdl0 up 2>/dev/null || true
+      echo 'Service installation failed; use the uninstall package before retrying.' >&2
+    fi
+  fi
+}
+trap on_failure EXIT
+safe_parents && secure_dir "$DIR" && secure_app "$APP" &&
+  secure_file "$DIR/awdl-manager" && secure_file "$DIR/awdlctl" &&
+  secure_file "$DIR/mode" && secure_file "$DAEMON" && secure_file "$AGENT" || exit 1
+/usr/bin/plutil -lint "$DAEMON" "$AGENT"
+if (( upgrade==1 )); then
+  /usr/bin/install -o root -g wheel -m 644 "$BACKUP/mode" "$DIR/mode"
+else
+  /bin/launchctl enable "system/$LABEL"
 fi
-# LaunchAgent starts at subsequent GUI logins. Bootstrap for the present
-# console user as well when possible; the agent runs in that user's domain.
-uid=$(/usr/bin/stat -f '%u' /dev/console)
-if [[ $uid =~ ^[0-9]+$ ]] && (( uid >= 500 )); then
-  /bin/launchctl bootstrap "gui/$uid" "$agent" 2>/dev/null || true
+valid_mode "$DIR/mode"
+/bin/launchctl bootstrap system "$DAEMON"
+wait_service
+[[ -S "$DIR/control.sock" && ! -L "$DIR/control.sock" ]] || exit 1
+# Preserve launchd per-user disabled override and application preferences.
+if (( upgrade==1 )); then
+  restart_saved_agent || echo 'Menu not restarted; open it manually if desired.' >&2
+else
+  uid=$(/usr/bin/stat -f '%u' /dev/console)
+  if [[ "$uid" =~ ^[0-9]+$ ]] && (( uid>=500 )); then /bin/launchctl bootstrap "gui/$uid" "$AGENT" 2>/dev/null || true; fi
 fi
-echo 'AWDL Manager installed. System service starts at boot; menu starts at login.'
+trap - EXIT
+if (( upgrade==1 )); then /bin/rm -rf "$BACKUP" || echo "Backup cleanup failed: $BACKUP" >&2; fi
+echo 'AWDL Manager installed. System service starts at boot; menu starts at login if enabled.'

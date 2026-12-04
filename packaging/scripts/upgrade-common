@@ -1,0 +1,64 @@
+#!/bin/bash
+# Shared functions for reviewed, in-place PKG upgrades. Never run user code.
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+BASE=/Library/PrivilegedHelperTools
+DIR="$BASE/io.github.awdlmanager"
+BACKUP="$BASE/io.github.awdlmanager.upgrade-backup"
+DAEMON=/Library/LaunchDaemons/io.github.awdlmanager.plist
+AGENT=/Library/LaunchAgents/io.github.awdlmanager.menu.plist
+APP="/Applications/AWDL Manager.app"
+LABEL=io.github.awdlmanager
+secure_dir() {
+  [[ -d "$1" && ! -L "$1" && $(/usr/bin/stat -f '%u' "$1") == 0 ]] || return 1
+  local p; p=$(/usr/bin/stat -f '%Lp' "$1") || return 1
+  (( (8#$p & 022) == 0 ))
+}
+secure_file() {
+  [[ -f "$1" && ! -L "$1" && $(/usr/bin/stat -f '%u' "$1") == 0 ]] || return 1
+  local p; p=$(/usr/bin/stat -f '%Lp' "$1") || return 1
+  (( (8#$p & 022) == 0 ))
+}
+valid_mode() {
+  secure_file "$1" || return 1
+  local m; m=$(/bin/cat "$1") || return 1
+  [[ "$m" == auto || "$m" == block || "$m" == allow ]]
+}
+secure_app() {
+  secure_dir "$1" && secure_dir "$1/Contents" && secure_file "$1/Contents/Info.plist" &&
+    [[ $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$1/Contents/Info.plist") == io.github.awdlmanager.menu ]]
+}
+safe_parents() {
+  local p
+  for p in /Library /Library/LaunchDaemons /Library/LaunchAgents "$BASE"; do secure_dir "$p" || return 1; done
+}
+registered() { /bin/launchctl print "$1" >/dev/null 2>&1; }
+stop_service() {
+  if registered "$1"; then /bin/launchctl bootout "$1" || return 1; fi
+  ! registered "$1"
+}
+wait_service() {
+  local i
+  for ((i=0;i<15;i++)); do
+    if /bin/launchctl print "system/$LABEL" 2>/dev/null | /usr/bin/grep -q 'state = running'; then return 0; fi
+    /bin/sleep 1
+  done
+  return 1
+}
+valid_backup() {
+  safe_parents && secure_dir "$BACKUP" && secure_file "$BACKUP/ready" &&
+    secure_file "$BACKUP/awdl-manager" && secure_file "$BACKUP/awdlctl" &&
+    valid_mode "$BACKUP/mode" && secure_file "$BACKUP/daemon.plist" &&
+    secure_file "$BACKUP/agent.plist" && secure_app "$BACKUP/old.app" &&
+    secure_file "$BACKUP/console-uid" && secure_file "$BACKUP/agent-registered"
+}
+restart_saved_agent() {
+  local uid current flag
+  uid=$(/bin/cat "$BACKUP/console-uid") || return 1
+  flag=$(/bin/cat "$BACKUP/agent-registered") || return 1
+  current=$(/usr/bin/stat -f '%u' /dev/console)
+  if [[ "$uid" =~ ^[0-9]+$ && "$uid" == "$current" && "$flag" == 1 ]] && (( uid>=500 )); then
+    if ! registered "gui/$uid/$LABEL.menu"; then
+      /bin/launchctl bootstrap "gui/$uid" "$AGENT" || return 1
+    fi
+  fi
+}
