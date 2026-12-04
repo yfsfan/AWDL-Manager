@@ -44,21 +44,18 @@ private func savedMode() -> Mode? {
 }
 
 
-// A compact, borderless, two-by-two monogram. Template images adapt to
-// menu-bar appearance; filled/dim/outline glyphs distinguish all three states.
+// A compact, borderless monogram. Unknown uses a distinct AW / ? silhouette.
 private func monogram(_ up: Bool?) -> NSImage {
     let image = NSImage(size: NSSize(width: 19, height: 19), flipped: false) { _ in
-        let weight: NSFont.Weight = up == nil ? .heavy : .bold
-        let font = NSFont.monospacedSystemFont(ofSize: 9.0, weight: weight)
         let alpha: CGFloat = up == false ? 0.48 : 1.0
-        var attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black.withAlphaComponent(alpha)]
-        if up == nil {
-            // A positive strokeWidth draws the glyph outline only, with a
-            // transparent interior. 5% of 9 pt = 0.45 pt (Retina ~1 pixel).
-            attrs[.strokeColor] = NSColor.black
-            attrs[.strokeWidth] = 5.0
-        }
-        for (letter, x, y) in [("A", 4.75, 13.75), ("W", 14.25, 13.75), ("D", 4.75, 4.75), ("L", 14.25, 4.75)] {
+        let glyphs: [(String, CGFloat, CGFloat, CGFloat)] = up == nil
+            ? [("A", 4.75, 13.75, 9), ("W", 14.25, 13.75, 9), ("?", 9.5, 4.75, 10)]
+            : [("A", 4.75, 13.75, 9), ("W", 14.25, 13.75, 9), ("D", 4.75, 4.75, 9), ("L", 14.25, 4.75, 9)]
+        for (letter, x, y, fontSize) in glyphs {
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: NSFont.monospacedSystemFont(ofSize: fontSize, weight: .bold),
+                .foregroundColor: NSColor.black.withAlphaComponent(alpha)
+            ]
             let s = letter as NSString
             let size = s.size(withAttributes: attrs)
             s.draw(at: NSPoint(x: x - size.width / 2, y: y - size.height / 2), withAttributes: attrs)
