@@ -90,6 +90,35 @@ private func networkArguments() -> [String] {
     return ["--inspect-network"] + Array(args.dropFirst())
 }
 
+// Read-only information rows are not disabled commands. A native label view
+// preserves normal semantic text contrast without giving them click actions.
+private final class InformationRow: NSView {
+    private let label = NSTextField(labelWithString: "")
+    init() {
+        super.init(frame: NSRect(x: 0, y: 0, width: 230, height: 22))
+        label.font = NSFont.menuFont(ofSize: 0)
+        label.textColor = .labelColor
+        label.lineBreakMode = .byTruncatingTail
+        label.frame = NSRect(x: 22, y: 0, width: 196, height: 22)
+        label.autoresizingMask = [.width]
+        addSubview(label)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+    func update(_ text: String) {
+        label.stringValue = text
+        label.sizeToFit()
+        let width = max(230, ceil(label.frame.width) + 34)
+        frame.size = NSSize(width: width, height: 22)
+        label.frame = NSRect(x: 22, y: (22 - label.frame.height) / 2, width: width - 34, height: label.frame.height)
+    }
+}
+private func setInformation(_ item: NSMenuItem, _ text: String) {
+    item.title = text
+    let row = (item.view as? InformationRow) ?? InformationRow()
+    row.update(text)
+    if item.view == nil { item.view = row }
+}
+
 final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var item: NSStatusItem!
     private let menu = NSMenu()
@@ -115,7 +144,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         status.isEnabled = false
         serviceStatus.isEnabled = false
         networkStatus.isEnabled = false
-        networkStatus.title = L("Network: Unknown")
+        setInformation(networkStatus, L("Network: Unknown"))
+        setInformation(serviceStatus, L("Checking service…"))
         menu.addItem(networkStatus)
         menu.addItem(status)
         menu.addItem(serviceStatus)
@@ -157,7 +187,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.imagePosition = .imageOnly
         item.button?.image = detail ? (detailedIcons[mode?.rawValue ?? "?"]?[index] ?? compact) : compact
         detailItem.state = detail ? .on : .off
-        status.title = up == nil ? L("AWDL: Unknown") : (up == true ? L("AWDL: Enabled") : L("AWDL: Disabled"))
+        setInformation(status, up == nil ? L("AWDL: Unknown") : (up == true ? L("AWDL: Enabled") : L("AWDL: Disabled")))
         let description = status.title + " · " + (mode?.title ?? L("Unknown"))
         item.button?.toolTip = description
         item.button?.setAccessibilityLabel(description)
@@ -172,18 +202,20 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     func menuWillOpen(_ menu: NSMenu) {
         refresh()
-        networkStatus.title = L("Checking network…")
+        setInformation(networkStatus, L("Checking network…"))
         run(helper, networkArguments()) { [weak self] code, output in
             let fields = output.split(whereSeparator: { $0.isWhitespace })
-            guard code == 0, fields.count == 2 else { self?.networkStatus.title = L("Network: Unknown"); return }
+            guard let self = self else { return }
+            guard code == 0, fields.count == 2 else { setInformation(self.networkStatus, L("Network: Unknown")); return }
             let type = fields[0] == "wifi" ? L("Network: Wi-Fi") : (fields[0] == "wired" ? L("Network: Ethernet") : L("Network: Unknown"))
-            self?.networkStatus.title = type + (fields[1] == "-" ? "" : " · " + String(fields[1]))
+            setInformation(self.networkStatus, type + (fields[1] == "-" ? "" : " · " + String(fields[1])))
         }
-        serviceStatus.title = L("Checking service…")
+        setInformation(serviceStatus, L("Checking service…"))
         // This check is intentionally performed only when opening the menu.
         run("/bin/launchctl", ["print", service]) { [weak self] code, output in
-            self?.serviceStatus.title = code == 0 && output.contains("state = running")
-                ? L("Service: Running") : L("Service: Unavailable")
+            guard let self = self else { return }
+            setInformation(self.serviceStatus, code == 0 && output.contains("state = running")
+                ? L("Service: Running") : L("Service: Unavailable"))
         }
     }
     @objc private func changeMode(_ sender: NSMenuItem) {

@@ -2,7 +2,8 @@
 
 ## 0.3.0 preview (development)
 - Borderless 2×2 AW/DL status monogram (solid up, dim down, AW / ? for unknown), with optional short mode token, shared icon/text opacity, and accessible exact status.
-- Native app icon generated during build; on-demand, read-only interface inspection in menu.
+- Native app icon generated during build; on-demand, read-only interface inspection in menu with normal-contrast informational labels.
+- Conservative physical IPv4 gateway fallback for VPN-owned global routes; ambiguous multiple gateways remain unknown.
 - On-demand Copy Diagnostics; existing unified logs retained, no history or suppression counters.
 - Narrow local mode-control IPC for the active console administrator; removes repeated AppleScript elevation. Real-machine authorization tests pending.
 - Existing AWDL decision rules and discovery algorithms unchanged. Adds a guarded PKG-to-PKG upgrade path with saved mode preservation, pre-upgrade backup and best-effort file/service recovery. Real-machine upgrade and interrupted payload tests pending.

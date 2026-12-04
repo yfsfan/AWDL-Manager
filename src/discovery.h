@@ -42,4 +42,20 @@ static inline link_t discover_link(const char *iface) {
     CFRelease(a);
     return link;
 }
+/* A snapshot of active IPv4 service dictionaries, not setup preferences.
+ * The caller validates addresses, interface flags and actual unscoped routes. */
+static inline CFDictionaryRef discover_ipv4_services(SCDynamicStoreRef store) {
+    if(!store) return NULL;
+    const void *pattern=CFSTR("State:/Network/Service/[^/]+/IPv4");
+    CFArrayRef patterns=CFArrayCreate(NULL,&pattern,1,&kCFTypeArrayCallBacks);
+    if(!patterns) return NULL;
+    CFDictionaryRef services=SCDynamicStoreCopyMultiple(store,NULL,patterns);
+    CFRelease(patterns);
+    return services;
+}
+static inline bool service_string(CFDictionaryRef dict,CFStringRef key,char *out,size_t n) {
+    CFTypeRef v=CFDictionaryGetValue(dict,key);
+    return v && CFGetTypeID(v)==CFStringGetTypeID() &&
+        CFStringGetCString((CFStringRef)v,out,(CFIndex)n,kCFStringEncodingASCII);
+}
 #endif

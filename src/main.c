@@ -89,6 +89,62 @@ static bool route_iface(const char *target,char out[16]) {
     close(fds[0]); if(!eof) kill(pid,SIGKILL); int st=wait_child(pid); buf[used]=0;
     return eof && st==0 && parse_route(buf,out);
 }
+/* Keep the normal physical route path unchanged. If it fails (e.g. a VPN
+ * owns the global IPv4 route), collect a single distinct physical gateway
+ * from active service state, then query its real, unscoped route. Do not
+ * choose Ethernet merely because its cable is connected. */
+static link_t active_link(const char *iface) {
+    short f;
+    if(!interface_flags(iface,&f) || !(f&IFF_UP) || !(f&IFF_RUNNING)) return LINK_UNKNOWN;
+    return discover_link(iface);
+}
+static link_t automatic_link(SCDynamicStoreRef store,char iface[16]) {
+    char gateway[INET_ADDRSTRLEN];
+    if(discover_router(store,gateway,sizeof gateway) && valid_target(gateway) && route_iface(gateway,iface)) {
+        link_t link=active_link(iface);
+        if(link!=LINK_UNKNOWN) return link;
+    }
+    CFDictionaryRef services=discover_ipv4_services(store);
+    if(!services) return LINK_UNKNOWN;
+    /* A bounded snapshot; no network traffic, no scanning, no DNS. */
+    CFIndex count=CFDictionaryGetCount(services);
+    if(count<=0 || count>64) {CFRelease(services);return LINK_UNKNOWN;}
+    const void *values[64];
+    CFDictionaryGetKeysAndValues(services,NULL,values);
+    char candidate[16]="", eligible[64][16];
+    size_t used=0;
+    bool ambiguous=false;
+    for(CFIndex i=0;i<count;i++) {
+        CFTypeRef v=values[i];
+        if(CFGetTypeID(v)!=CFDictionaryGetTypeID()) continue;
+        CFDictionaryRef service=(CFDictionaryRef)v;
+        char name[16],router[16];
+        if(!service_string(service,CFSTR("InterfaceName"),name,sizeof name) ||
+           !service_string(service,CFSTR("Router"),router,sizeof router) ||
+           !valid_target(router) || active_link(name)==LINK_UNKNOWN) continue;
+        if(!merge_gateway(candidate,router)) {ambiguous=true;break;}
+        strcpy(eligible[used++],name);
+    }
+    CFRelease(services);
+    if(ambiguous || !used) return LINK_UNKNOWN;
+    char actual[16];
+    if(!route_iface(candidate,actual)) return LINK_UNKNOWN;
+    /* The route must resolve to one of the services which declared the
+     * gateway. A tunnel or an unrelated adapter is not a physical answer. */
+    for(size_t i=0;i<used;i++) {
+        if(strcmp(actual,eligible[i])) continue;
+        link_t link=active_link(actual);
+        if(link!=LINK_UNKNOWN) {strcpy(iface,actual);return link;}
+    }
+    return LINK_UNKNOWN;
+}
+static link_t configured_link(const char *target,const char *wifi,const char *wired,char iface[16]) {
+    short f;
+    if(valid_target(target) && route_iface(target,iface) && interface_flags(iface,&f) && (f&IFF_UP) && (f&IFF_RUNNING))
+        return classify(iface,wifi,wired);
+    return LINK_UNKNOWN;
+}
+
 static bool set_awdl(bool up) {
     /* Fixed command and fixed interface; no shell, no arbitrary arguments. */
     char *argv[]={"ifconfig","awdl0",up?"up":"down",NULL}; pid_t pid;
@@ -124,11 +180,8 @@ static int inspect_network(int argc, char **argv) {
     if(argc!=2 && !explicit_config) return 2;
     if(explicit_config && !valid_config(argv[2],argv[3],argv[4])) return 2;
     SCDynamicStoreRef store=explicit_config?NULL:SCDynamicStoreCreate(NULL,CFSTR("AWDLManagerInspect"),NULL,NULL);
-    char gateway[INET_ADDRSTRLEN], iface[16]="-";
-    const char *probe=explicit_config?argv[2]:(discover_router(store,gateway,sizeof gateway)?gateway:NULL);
-    short f; link_t link=LINK_UNKNOWN;
-    if(probe && valid_target(probe) && route_iface(probe,iface) && interface_flags(iface,&f) && (f&IFF_UP) && (f&IFF_RUNNING))
-        link=explicit_config?classify(iface,argv[3],argv[4]):discover_link(iface);
+    char iface[16]="-";
+    link_t link=explicit_config?configured_link(argv[2],argv[3],argv[4],iface):automatic_link(store,iface);
     if(store) CFRelease(store);
     printf("%s %s\n",link==LINK_WIFI?"wifi":link==LINK_WIRED?"wired":"unknown",valid_iface(iface)?iface:"-");
     return 0;
@@ -162,11 +215,8 @@ int main(int argc,char **argv) {
             if(fd<0) fd=open_route_socket();
             mode_t_awdl mode=read_mode(); link_t link=LINK_UNKNOWN; char iface[16]; short f;
             if(mode==MODE_AUTO) {
-                char gateway[INET_ADDRSTRLEN];
                 if(automatic && !store) store=SCDynamicStoreCreate(NULL,CFSTR("AWDLManager"),NULL,NULL);
-                const char *probe=automatic?(discover_router(store,gateway,sizeof gateway)?gateway:NULL):target;
-                if(probe && valid_target(probe) && route_iface(probe,iface) && interface_flags(iface,&f) && (f&IFF_UP) && (f&IFF_RUNNING))
-                    link=automatic?discover_link(iface):classify(iface,wifi,wired);
+                link=automatic?automatic_link(store,iface):configured_link(target,wifi,wired,iface);
             }
             action_t action=policy(mode,link);
             if(action!=previous || mode!=previous_mode) {syslog(LOG_NOTICE,"policy: mode=%d link=%d action=%d",mode,link,action);restored=false;}

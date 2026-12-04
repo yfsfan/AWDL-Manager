@@ -22,5 +22,12 @@ int main(void) {
     assert(!parse_route("interface: en0\n flags: <UP,BLACKHOLE>\n",out));
     assert(!parse_route("interface: en0;bad\n",out));
     assert(!parse_route("gateway: 1.2.3.4\n",out));
-    puts("19 policy/route assertions passed"); return 0;
+    char gateway[16]="";
+    assert(merge_gateway(gateway,"192.168.31.1"));
+    assert(merge_gateway(gateway,"192.168.31.1"));
+    assert(!merge_gateway(gateway,"192.168.0.1"));
+    assert(!strcmp(gateway,"192.168.31.1"));
+    assert(!merge_gateway(gateway,""));
+    assert(!merge_gateway(gateway,"1234567890123456"));
+    puts("25 policy/route/gateway assertions passed"); return 0;
 }
