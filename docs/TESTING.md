@@ -34,3 +34,7 @@ v0.1 real-Mac evidence: wired/Wi-Fi switching and repeated AWDL suppression obse
 ## v0.3 real-machine authorization acceptance (not yet run)
 
 Use a disposable test Mac or a backed-up test machine. Do not run these steps on an unrelated production installation. After installing a reviewed preview, use the active console administrator to switch Auto, Block and Allow through the menu and confirm that no elevation UI appears, the root-owned mode file contains the selected value, and the AWDL policy applies. Confirm a standard account cannot change mode, an inactive administrator via an independent login cannot change mode, malformed requests fail, and a stalled client does not stop the daemon from reconciling. Use the root CLI as fallback. Repeat TBT unplug/replug in Auto, and verify no persistent process was added. Record resource and startup checks before/after. CI validates build, parser and packaging only; it does not install the root service or establish this boundary.
+
+## On-demand diagnostics
+
+Use Copy Diagnostics in the menu. Compare reported interface and AWDL flag with `awdlctl status` and `route -n get` for the local gateway; confirm no raw log, usernames, IP addresses or hardware identifiers appear. Check with wired and Wi-Fi connections and with the service stopped. No extra recurring collection should occur.

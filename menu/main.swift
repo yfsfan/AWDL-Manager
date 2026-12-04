@@ -75,6 +75,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let menu = NSMenu()
     private var timer: Timer?
     private var busy = false
+    private var copyingDiagnostics = false
     private var modeItems: [Mode: NSMenuItem] = [:]
     private let status = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let serviceStatus = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -112,6 +113,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(L("Enable Menu at Login"), #selector(enableLogin))
         add(L("Disable Menu at Login"), #selector(disableLogin))
         menu.addItem(.separator())
+        add(L("Copy Diagnostics"), #selector(copyDiagnostics))
         add(L("Open Project"), #selector(openProject))
         add(L("Quit Menu (Keep Service)"), #selector(quit))
         menu.autoenablesItems = false
@@ -211,6 +213,62 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         a.addButton(withTitle: L("OK"))
         NSApp.activate(ignoringOtherApps: true)
         a.runModal()
+    }
+    // On demand only; do not copy raw launchctl output, logs, usernames,
+    // addresses, hardware IDs, or other potentially identifying details.
+    @objc private func copyDiagnostics() {
+        guard !copyingDiagnostics else { return }
+        copyingDiagnostics = true
+        run(helper, networkArguments()) { [weak self] code, output in
+            guard let self = self else { return }
+            let fields = output.split(whereSeparator: { $0.isWhitespace })
+            var network = "Unknown"
+            if code == 0, fields.count == 2 {
+                let kind = fields[0] == "wifi" ? "Wi-Fi" : (fields[0] == "wired" ? "Ethernet" : "Unknown")
+                let iface = String(fields[1])
+                if iface.range(of: #"^[a-zA-Z][a-zA-Z0-9]{0,14}$"#, options: .regularExpression) != nil {
+                    network = kind + " (" + iface + ")"
+                } else {
+                    network = kind
+                }
+            }
+            self.run("/bin/launchctl", ["print", service]) { [weak self] serviceCode, serviceOutput in
+                guard let self = self else { return }
+                let serviceState = serviceCode == 0 && serviceOutput.contains("state = running") ? "Running" : "Unavailable"
+                self.run("/bin/launchctl", ["print-disabled", "gui/\(getuid())"]) { [weak self] loginCode, loginOutput in
+                    guard let self = self else { return }
+                    self.copyingDiagnostics = false
+                    let line = loginOutput.components(separatedBy: .newlines).first { $0.contains("\"\(agent)\"") }
+                    let loginState = loginCode != 0 ? "Unknown" : (line?.contains("disabled") == true || line?.contains("true") == true ? "Disabled" : "Not explicitly disabled")
+                    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
+                    let os = ProcessInfo.processInfo.operatingSystemVersion
+                    #if arch(arm64)
+                    let architecture = "arm64"
+                    #else
+                    let architecture = "x86_64"
+                    #endif
+                    let up = awdlUp()
+                    let report = [
+                        "AWDL Manager Diagnostics",
+                        "Version: \(version)",
+                        "macOS: \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)",
+                        "Process architecture: \(architecture)",
+                        "Network: \(network)",
+                        "Mode: \(savedMode()?.rawValue ?? "unknown")",
+                        "AWDL: \(up == nil ? "Unknown" : (up == true ? "UP" : "DOWN"))",
+                        "Service: \(serviceState)",
+                        "Menu login override: \(loginState)"
+                    ].joined(separator: "\n")
+                    let board = NSPasteboard.general
+                    board.clearContents()
+                    if board.setString(report, forType: .string) {
+                        self.alert(L("Diagnostics copied"), L("Review the report before sharing it."))
+                    } else {
+                        self.alert(L("Diagnostics not copied"), L("Please try again."))
+                    }
+                }
+            }
+        }
     }
     @objc private func openProject() {
         if let url = URL(string: "https://github.com/yfsfan/AWDL-Manager") { NSWorkspace.shared.open(url) }

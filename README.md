@@ -76,6 +76,10 @@ sudo /bin/bash install.sh 192.168.1.1 en0 en5,en6
 
 Use `-` for no wired interfaces. An unknown route does not automatically restore AWDL that was previously suppressed; choose Allow when needed.
 
+## Diagnostics
+
+Use **Copy Diagnostics** in the menu to copy a small, on-demand status report (version, macOS, process architecture, network interface, mode, AWDL state, service state and menu login override). No raw logs, usernames, IP addresses, telemetry, or historical counters are collected. Review the report before sharing. The existing macOS unified log remains available for deeper troubleshooting.
+
 ## Control and uninstall
 
 ```sh

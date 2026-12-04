@@ -23,3 +23,5 @@ The launchd Unix stream socket is local-only and located in the root-owned helpe
 ## v0.3 upgrade preview
 
 Only a complete, registered v0.2/v0.3 auto-discovery PKG installation is eligible for in-place upgrade. The root-owned backup directory is created before stopping services and contains fixed old paths and mode, not user data. Existing backup or unsafe paths cause refusal. Postinstall attempts recovery on failure; package payload interruption may bypass postinstall, requiring the explicit recovery command. No claim of transactional package receipt rollback, arbitrary manual configuration migration or recovery from all failure types. macOS ACLs and concurrent changes by local administrators are not fully covered by POSIX checks. Real-machine validation and failure injection remain required.
+
+The Copy Diagnostics menu action collects only selected status fields on demand into the local clipboard. No report is sent automatically; review before sharing. Existing unified logs remain unchanged.
