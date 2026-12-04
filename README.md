@@ -4,6 +4,12 @@
 
 [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md)
 
+<p align="center">
+  <img src="docs/awdl-manager-v0.3.0.webp" alt="AWDL Manager v0.3.0 — native menu, Ethernet, AWDL enabled, service running" width="320">
+</p>
+
+<p align="center"><sub>AWDL Manager v0.3.0 — native menu, Ethernet, AWDL enabled, service running</sub></p>
+
 ## Features
 
 The compact borderless AW/DL monogram is the default. Solid full-opacity letters mean the AWDL interface is up; dim filled letters mean down, and AW above a centered question mark means unknown. All three use the same borderless square footprint. Open the menu or use its tooltip for exact status. Optional expanded display appends only the short mode token (auto, block, allow, or ?); the entire template shares the actual AWDL state opacity, with no redundant text or arrows. A single three-column native status strip displays network, AWDL and service state. Network inspection runs only when opening the menu and uses the same route classifiers; it is a separate live diagnostic, not a daemon acknowledgment. A native app icon is generated offline during package builds.

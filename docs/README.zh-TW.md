@@ -4,6 +4,12 @@
 
 [English](../README.md) · [下載](https://github.com/yfsfan/AWDL-Manager/releases) · [安全說明](../SECURITY.md) · [測試記錄](TESTING.md)
 
+<p align="center">
+  <img src="awdl-manager-v0.3.0.webp" alt="AWDL Manager v0.3.0 實機畫面：有線網路、AWDL 已啟用、服務執行中" width="320">
+</p>
+
+<p align="center"><sub>AWDL Manager v0.3.0 實機畫面：有線網路、AWDL 已啟用、服務執行中</sub></p>
+
 ## 功能
 - Automatic：Wi-Fi 時抑制 AWDL，有線時允許並嘗試恢復一次，未知路由不干預。Block 在重新啟用時關閉；Allow 允許，不持續強制啟用。
 - VPN 佔用預設路由時，嘗試以唯一實體 IPv4 閘道辨識介面；不同閘道或未知路由不猜測。

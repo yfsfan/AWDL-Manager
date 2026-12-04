@@ -4,6 +4,12 @@
 
 [English](../README.md) · [ダウンロード](https://github.com/yfsfan/AWDL-Manager/releases) · [セキュリティ](../SECURITY.md) · [テスト](TESTING.md)
 
+<p align="center">
+  <img src="awdl-manager-v0.3.0.webp" alt="AWDL Manager v0.3.0 実機画面：有線接続、AWDL 有効、サービス稼働中" width="320">
+</p>
+
+<p align="center"><sub>AWDL Manager v0.3.0 実機画面：有線接続、AWDL 有効、サービス稼働中</sub></p>
+
 ## 機能
 - Automatic：Wi-Fi で AWDL を抑制し、有線では許可して切替時に一度復元を試みます。不明な経路は変更しません。Block は再有効化を検出して無効化、Allow は継続的に強制せず許可します。
 - VPN がデフォルト経路を使用する場合、物理 IPv4 ゲートウェイが一意なら実際のインターフェースを確認します。不明・複数ゲートウェイでは推測しません。

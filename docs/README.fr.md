@@ -4,6 +4,12 @@
 
 [English](../README.md) · [Téléchargement](https://github.com/yfsfan/AWDL-Manager/releases) · [Sécurité](../SECURITY.md) · [Tests](TESTING.md)
 
+<p align="center">
+  <img src="awdl-manager-v0.3.0.webp" alt="AWDL Manager v0.3.0 en fonctionnement : Ethernet, AWDL activé, service actif" width="320">
+</p>
+
+<p align="center"><sub>AWDL Manager v0.3.0 en fonctionnement : Ethernet, AWDL activé, service actif</sub></p>
+
 ## Fonctions
 - Automatic : inhibe AWDL sur Wi-Fi, l'autorise sur Ethernet et tente de le rétablir une fois au changement ; route inconnue inchangée. Block désactive les réactivations ; Allow autorise sans forcer en permanence.
 - Si le VPN possède la route par défaut, vérifie une passerelle IPv4 physique unique ; aucune supposition en cas de passerelles multiples ou de route inconnue.

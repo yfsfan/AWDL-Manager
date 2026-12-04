@@ -4,6 +4,12 @@
 
 [English](../README.md) · [다운로드](https://github.com/yfsfan/AWDL-Manager/releases) · [보안](../SECURITY.md) · [테스트](TESTING.md)
 
+<p align="center">
+  <img src="awdl-manager-v0.3.0.webp" alt="AWDL Manager v0.3.0 실제 화면: 유선 연결, AWDL 활성화, 서비스 실행 중" width="320">
+</p>
+
+<p align="center"><sub>AWDL Manager v0.3.0 실제 화면: 유선 연결, AWDL 활성화, 서비스 실행 중</sub></p>
+
 ## 기능
 - Automatic: Wi-Fi에서는 AWDL을 억제하고 유선에서는 허용하며 전환 시 한 번 복원을 시도합니다. 알 수 없는 경로는 변경하지 않습니다. Block은 재활성화 시 차단, Allow는 지속적으로 강제하지 않고 허용합니다.
 - VPN 기본 경로에서 단일 물리 IPv4 게이트웨이를 통해 실제 인터페이스를 확인합니다. 여러 게이트웨이 또는 불명확한 경로는 추측하지 않습니다.
