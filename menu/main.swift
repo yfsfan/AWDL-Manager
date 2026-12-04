@@ -90,33 +90,68 @@ private func networkArguments() -> [String] {
     return ["--inspect-network"] + Array(args.dropFirst())
 }
 
-// Read-only information rows are not disabled commands. A native label view
-// preserves normal semantic text contrast without giving them click actions.
-private final class InformationRow: NSView {
-    private let label = NSTextField(labelWithString: "")
-    init() {
-        super.init(frame: NSRect(x: 0, y: 0, width: 230, height: 22))
-        label.font = NSFont.menuFont(ofSize: 0)
-        label.textColor = .labelColor
-        label.lineBreakMode = .byTruncatingTail
-        label.frame = NSRect(x: 22, y: 0, width: 196, height: 22)
-        label.autoresizingMask = [.width]
-        addSubview(label)
+// A single read-only status strip: three native columns, no buttons,
+// no independent timers or custom rendering loop.
+private final class StatusColumn: NSView {
+    private let glyph = NSImageView()
+    private let heading = NSTextField(labelWithString: "")
+    private let value = NSTextField(labelWithString: "")
+    private let detail = NSTextField(labelWithString: "")
+    init(_ title: String, x: CGFloat) {
+        super.init(frame: NSRect(x: x, y: 0, width: 100, height: 84))
+        glyph.frame = NSRect(x: 38, y: 52, width: 24, height: 24)
+        glyph.imageScaling = .scaleProportionallyDown
+        addSubview(glyph)
+        for (label, y, font, color) in [
+            (heading, CGFloat(36), NSFont.systemFont(ofSize: 10), NSColor.secondaryLabelColor),
+            (value, CGFloat(18), NSFont.systemFont(ofSize: 12, weight: .medium), NSColor.labelColor),
+            (detail, CGFloat(3), NSFont.systemFont(ofSize: 10), NSColor.secondaryLabelColor)
+        ] {
+            label.font = font
+            label.textColor = color
+            label.alignment = .center
+            label.lineBreakMode = .byTruncatingTail
+            label.frame = NSRect(x: 2, y: y, width: 96, height: 16)
+            addSubview(label)
+        }
+        heading.stringValue = title
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
-    func update(_ text: String) {
-        label.stringValue = text
-        label.sizeToFit()
-        let width = max(230, ceil(label.frame.width) + 34)
-        frame.size = NSSize(width: width, height: 22)
-        label.frame = NSRect(x: 22, y: (22 - label.frame.height) / 2, width: width - 34, height: label.frame.height)
+    func update(symbol: String, image: NSImage? = nil, value text: String, detail sub: String = "", tint: NSColor = .labelColor, accessibility: String) {
+        glyph.image = image ?? NSImage(systemSymbolName: symbol, accessibilityDescription: accessibility)
+        glyph.contentTintColor = tint
+        value.stringValue = text
+        detail.stringValue = sub
+        toolTip = accessibility
+        setAccessibilityLabel(accessibility)
     }
 }
-private func setInformation(_ item: NSMenuItem, _ text: String) {
-    item.title = text
-    let row = (item.view as? InformationRow) ?? InformationRow()
-    row.update(text)
-    if item.view == nil { item.view = row }
+private final class StatusStrip: NSView {
+    private let network = StatusColumn(L("Network"), x: 8)
+    private let awdl = StatusColumn("AWDL", x: 108)
+    private let service = StatusColumn(L("Service"), x: 208)
+    init() {
+        super.init(frame: NSRect(x: 0, y: 0, width: 316, height: 84))
+        addSubview(network); addSubview(awdl); addSubview(service)
+        setNetwork(kind: "unknown", iface: "")
+        setAWDL(nil)
+        setService(nil)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+    func setNetwork(kind: String, iface: String) {
+        let symbol = kind == "wifi" ? "wifi" : (kind == "wired" ? "cable.connector" : "questionmark.circle")
+        let value = kind == "wifi" ? "Wi-Fi" : (kind == "wired" ? L("Ethernet") : L("Unknown"))
+        network.update(symbol: symbol, value: value, detail: iface == "-" ? "" : iface, accessibility: L("Network") + ": " + value + " " + iface)
+    }
+    func setAWDL(_ up: Bool?) {
+        let image = up == true ? enabledIcon : (up == false ? disabledIcon : unknownIcon)
+        let value = up == true ? L("Enabled") : (up == false ? L("Disabled") : L("Unknown"))
+        awdl.update(symbol: "", image: image, value: value, detail: up == true ? "UP" : (up == false ? "DOWN" : ""), accessibility: "AWDL: " + value)
+    }
+    func setService(_ running: Bool?) {
+        let value = running == true ? L("Running") : (running == false ? L("Unavailable") : L("Checking…"))
+        service.update(symbol: running == true ? "checkmark.circle" : (running == false ? "exclamationmark.circle" : "ellipsis.circle"), value: value, tint: running == true ? .systemGreen : .labelColor, accessibility: L("Service") + ": " + value)
+    }
 }
 
 final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -126,9 +161,10 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var busy = false
     private var copyingDiagnostics = false
     private var modeItems: [Mode: NSMenuItem] = [:]
-    private let status = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-    private let serviceStatus = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-    private let networkStatus = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let strip = StatusStrip()
+    private let stripItem = NSMenuItem(title: "Status", action: nil, keyEquivalent: "")
+    private var lastStripAWDL: Bool?
+    private var stripAWDLInitialized = false
     private let detailItem = NSMenuItem(title: L("Show Mode in Menu Bar"), action: #selector(toggleDetail), keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -141,14 +177,9 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.menu = menu
         menu.delegate = self
-        status.isEnabled = false
-        serviceStatus.isEnabled = false
-        networkStatus.isEnabled = false
-        setInformation(networkStatus, L("Network: Unknown"))
-        setInformation(serviceStatus, L("Checking service…"))
-        menu.addItem(networkStatus)
-        menu.addItem(status)
-        menu.addItem(serviceStatus)
+        stripItem.isEnabled = false
+        stripItem.view = strip
+        menu.addItem(stripItem)
         menu.addItem(.separator())
         for mode in Mode.allCases {
             let m = NSMenuItem(title: mode.title, action: #selector(changeMode(_:)), keyEquivalent: "")
@@ -187,8 +218,13 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.imagePosition = .imageOnly
         item.button?.image = detail ? (detailedIcons[mode?.rawValue ?? "?"]?[index] ?? compact) : compact
         detailItem.state = detail ? .on : .off
-        setInformation(status, up == nil ? L("AWDL: Unknown") : (up == true ? L("AWDL: Enabled") : L("AWDL: Disabled")))
-        let description = status.title + " · " + (mode?.title ?? L("Unknown"))
+        if !stripAWDLInitialized || lastStripAWDL != up {
+            strip.setAWDL(up)
+            lastStripAWDL = up
+            stripAWDLInitialized = true
+        }
+        let statusText = up == nil ? L("AWDL: Unknown") : (up == true ? L("AWDL: Enabled") : L("AWDL: Disabled"))
+        let description = statusText + " · " + (mode?.title ?? L("Unknown"))
         item.button?.toolTip = description
         item.button?.setAccessibilityLabel(description)
         for (key, m) in modeItems {
@@ -202,20 +238,18 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     func menuWillOpen(_ menu: NSMenu) {
         refresh()
-        setInformation(networkStatus, L("Checking network…"))
+        strip.setNetwork(kind: "unknown", iface: "")
         run(helper, networkArguments()) { [weak self] code, output in
             let fields = output.split(whereSeparator: { $0.isWhitespace })
             guard let self = self else { return }
-            guard code == 0, fields.count == 2 else { setInformation(self.networkStatus, L("Network: Unknown")); return }
-            let type = fields[0] == "wifi" ? L("Network: Wi-Fi") : (fields[0] == "wired" ? L("Network: Ethernet") : L("Network: Unknown"))
-            setInformation(self.networkStatus, type + (fields[1] == "-" ? "" : " · " + String(fields[1])))
+            guard code == 0, fields.count == 2 else { self.strip.setNetwork(kind: "unknown", iface: ""); return }
+            self.strip.setNetwork(kind: String(fields[0]), iface: String(fields[1]))
         }
-        setInformation(serviceStatus, L("Checking service…"))
+        strip.setService(nil)
         // This check is intentionally performed only when opening the menu.
         run("/bin/launchctl", ["print", service]) { [weak self] code, output in
             guard let self = self else { return }
-            setInformation(self.serviceStatus, code == 0 && output.contains("state = running")
-                ? L("Service: Running") : L("Service: Unavailable"))
+            self.strip.setService(code == 0 && output.contains("state = running"))
         }
     }
     @objc private func changeMode(_ sender: NSMenuItem) {

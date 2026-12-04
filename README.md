@@ -6,7 +6,7 @@
 
 ## Features
 
-The compact borderless AW/DL monogram is the default. Solid full-opacity letters mean the AWDL interface is up; dim filled letters mean down, and AW above a centered question mark means unknown. All three use the same borderless square footprint. Open the menu or use its tooltip for exact status. Optional expanded display appends only the short mode token (auto, block, allow, or ?); the entire template shares the actual AWDL state opacity, with no redundant text or arrows. Network inspection runs only when opening the menu and uses the same route classifiers; it is a separate live diagnostic, not a daemon acknowledgment. A native app icon is generated offline during package builds.
+The compact borderless AW/DL monogram is the default. Solid full-opacity letters mean the AWDL interface is up; dim filled letters mean down, and AW above a centered question mark means unknown. All three use the same borderless square footprint. Open the menu or use its tooltip for exact status. Optional expanded display appends only the short mode token (auto, block, allow, or ?); the entire template shares the actual AWDL state opacity, with no redundant text or arrows. A single three-column native status strip displays network, AWDL and service state. Network inspection runs only when opening the menu and uses the same route classifiers; it is a separate live diagnostic, not a daemon acknowledgment. A native app icon is generated offline during package builds.
 
 - Automatic mode: suppress AWDL on a recognized Wi-Fi route, allow it on a recognized wired route, and leave it unchanged if the route is unknown.
 - Explicit Block and Allow modes; status in the menu bar.
