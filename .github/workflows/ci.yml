@@ -16,6 +16,9 @@ jobs:
           ! ./build/awdl-manager --validate not-an-ip en0 en5
           ./build/awdl-manager --inspect-network
           ! ./build/awdl-manager --inspect-network invalid
+          rc=0; ./build/awdl-manager --request invalid || rc=$?; test "$rc" -eq 2
+          rc=0; ./build/awdl-manager --request || rc=$?; test "$rc" -eq 2
+          rc=0; ./build/awdl-manager --request auto || rc=$?; test "$rc" -eq 1
       - name: Build and inspect universal packages
         run: make pkg
       - uses: actions/upload-artifact@v4

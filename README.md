@@ -25,7 +25,7 @@ macOS 13 or later is the build target. Actual compatibility across versions and 
 1. See [GitHub Actions](https://github.com/yfsfan/AWDL-Manager/actions) for a successful build of the preview branch, and obtain its artifact if available. Alternatively build from source as an ordinary user (Xcode Command Line Tools required only for building).
 2. If v0.1 or another preview is installed, uninstall it first. The package refuses to overwrite an existing installation; in-place upgrade and configuration migration are not implemented.
 3. Open the installer on the startup disk, authenticate and follow Installer. If macOS blocks the unsigned package, prefer building from reviewed source rather than weakening system security.
-4. The daemon starts in Automatic mode. Open **AWDL Manager** in Applications if the menu does not appear automatically. Menu login startup is enabled by default unless macOS or a previous per-user setting disables it. Allow/Block/Automatic mode changes require administrator approval.
+4. The daemon starts in Automatic mode. Open **AWDL Manager** in Applications if the menu does not appear automatically. Menu login startup is enabled by default unless macOS or a previous per-user setting disables it. Installing v0.3 delegates the three fixed mode changes to the active console administrator; no further password should be needed. Any local process under that user identity can request the same three modes; other users are denied. See SECURITY.md.
 
 Build from the reviewed branch:
 
@@ -71,12 +71,12 @@ Use `-` for no wired interfaces. An unknown route does not automatically restore
 ```sh
 CTL=/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl
 "$CTL" status
-sudo "$CTL" auto
-sudo "$CTL" block
-sudo "$CTL" allow
+"$CTL" auto
+"$CTL" block
+"$CTL" allow
 ```
 
-Allow restores AWDL once on entering that policy, rather than forcing it up repeatedly. Existing direct ifconfig aliases do not change the saved mode. The menu app uses a fixed administrative command and never runs as root. Quit Menu leaves the daemon running; disable menu login startup to stop it launching at the next GUI login. The system daemon is independent.
+Allow restores AWDL once on entering that policy, rather than forcing it up repeatedly. Existing direct ifconfig aliases do not change the saved mode. The menu app uses a narrow local socket via an unprivileged client and never runs as root. The sudo CLI remains available. Quit Menu leaves the daemon running; disable menu login startup to stop it launching at the next GUI login. The system daemon is independent.
 
 Quit any manually opened menu instances, sign out other GUI users, then open the uninstall package or run from reviewed source:
 
