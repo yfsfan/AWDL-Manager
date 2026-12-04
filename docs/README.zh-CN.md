@@ -1,48 +1,33 @@
 # AWDL Manager（macOS）
 
-## v0.2.0 预览版新增功能
+**v0.3.0 · 公开预览版** — 根据实际网络路由管理 Apple Wireless Direct Link（AWDL），减少 Wi-Fi 延迟波动，有线连接时保留 Apple 连续互通功能。
 
-新增自动网卡识别、原生菜单栏、八种语言界面及通用 PKG 构建（macOS 13+，Apple Silicon / Intel）。后台随系统开机启动，菜单随登录启动，可单独关闭菜单自启。菜单切换管理模式需要管理员授权。当前预览包未签名、未公证，需先卸载旧版，不支持覆盖升级。运行 `make pkg` 可在 `build/dist/` 构建安装包、卸载包和 SHA256 校验文件。自动识别对 VPN、未知网卡及无 IPv4 网关的情况不干预。请先查看[新版完整说明](../README.md)和[测试计划](TESTING.md)。下方内容为 v0.1 命令行兼容安装参考；新版无参数 `sudo /bin/bash install.sh` 也可启用自动识别（仅后台）。
-
-**v0.1.0 实验性源码预览版。** 根据 Mac 实际使用的局域网路由自动管理 AWDL，减少 Wi-Fi 远程桌面和串流的延迟波动，有线连接时保留苹果连续互通功能。
-
-[English](../README.md) · [安全说明](../SECURITY.md) · [测试计划](TESTING.md)
+[English](../README.md) · [下载](https://github.com/yfsfan/AWDL-Manager/releases) · [安全说明](../SECURITY.md) · [测试记录](TESTING.md)
 
 ## 功能
-- auto：指定目标经过 Wi-Fi 时压制 AWDL；经过明确配置的有线接口时允许并尝试恢复一次；未知接口不干预。
-- block：检测 AWDL 自动开启后再次关闭。
-- allow：允许 AWDL，在切换时尝试恢复一次，不持续强制开启。
-- status：查看模式、服务注册状态及接口标志。
+- Automatic：Wi-Fi 时抑制 AWDL，有线时允许并在进入策略时尝试恢复一次；未知路由不干预。Block 在重新开启时关闭；Allow 允许，不持续强制开启。
+- VPN 占用默认路由时，尝试通过唯一物理 IPv4 网关识别实际接口；不同网关或未知路由不猜测。
+- 原生 AW/DL 菜单栏图标（实色 UP、淡色 DOWN、问号未知），可显示 auto/block/allow；顶部三列展示网络、AWDL、服务状态。
+- C 后台服务随系统启动，Swift/AppKit 菜单随登录启动，可独立关闭。路由事件驱动、250ms 最小检查间隔、5 秒兜底检查。
+- 当前控制台管理员切换模式无需重复输入密码；同一用户身份的其他本地进程也具有此有限权限。菜单不以 root 运行。
+- 八种语言、Apple Silicon / Intel 通用 PKG、独立卸载包；无第三方运行依赖、遥测、SUID 或 SIP 修改。
 
-采用路由事件监听、250ms 最小检查间隔及 5 秒兜底检查；不会把未知 VPN 接口当成有线。无法阻止 macOS 尝试开启 AWDL，只能在开启后再次关闭。禁用可能影响 AirDrop、随航等功能。
+## 安装及升级
+构建目标 macOS 13+，仅一台 Apple Silicon Mac 完成初步实测。安装包未获 Developer ID 签名及苹果公证，可能触发 Gatekeeper 提示。请审查源码，不要关闭 Gatekeeper 或 SIP。
 
-## 安装
-需要 macOS、Xcode Command Line Tools 和管理员权限。先审查源码，以普通用户构建：
-```sh
-make test
-make
-networksetup -listallhardwareports
-route -n get 192.168.1.1
-```
-以下仅为示例，替换成自己的局域网目标 IPv4、Wi-Fi 接口、有线接口列表；没有有线接口时用 -。插拔网线分别核实实际路由。
-```sh
-sudo /bin/bash install.sh 192.168.1.1 en0 en5,en6
-```
-安装器不下载其他代码，使用 root 所有的 LaunchDaemon，不使用 SUID、不关闭 SIP。若安装器拒绝目录权限，不要放宽系统权限。
+从 [GitHub Releases](https://github.com/yfsfan/AWDL-Manager/releases)（发布后）或 [CI](https://github.com/yfsfan/AWDL-Manager/actions) 下载安装包、卸载包和 SHA256SUMS.txt。在下载目录运行 `shasum -a 256 -c SHA256SUMS.txt` 校验完整性，但这不能证明开发者身份。
 
-## 操作
-```sh
-CTL=/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl
-"$CTL" status
-sudo "$CTL" block
-sudo "$CTL" allow
-sudo "$CTL" auto
-```
-原有 ifconfig 快捷命令不会修改守护进程模式；需要 AirDrop 时先切换 allow。卸载：
-```sh
-sudo /bin/bash uninstall.sh
-```
-更新时先卸载，再重新构建安装。
+双击 `AWDL-Manager-0.3.0-preview.pkg` 并授权。新安装默认 Automatic。健康的 v0.2/v0.3 自动识别 PKG 可覆盖升级，尝试自动退出并恢复当前用户菜单，保留模式和登录设置。其他用户运行菜单时请先退出对应会话；CLI、自定义、残缺或停用服务的安装不支持直接覆盖。升级前备份。若菜单未出现，可从 Applications 打开。
 
-## 注意
-目前是命令行预览版，无菜单栏 GUI。macOS 原生运行、睡眠唤醒、雷电切换、功耗及 root 安装仍需实机测试。未知路由不会强制恢复之前关闭的 AWDL，必要时手动 allow。路由查询不代表目标可达。不要通过 curl | bash 安装未经审查的代码。MIT 许可证。
+## 使用与诊断
+菜单可切换模式、显示模式文字、控制登录启动、复制诊断、退出菜单（后台继续运行）。Copy Diagnostics 仅按需复制版本、系统、接口、模式、AWDL 及服务状态等信息，不包含原始日志、用户名或 IP 地址。
+
+## 源码构建与卸载
+安装 Xcode Command Line Tools 后以普通用户执行 `make test` 和 `make pkg`，输出在 build/dist/。只安装后台可执行 `make` 后运行 `sudo /bin/bash install.sh`。具体源码构建、命令行控制、自定义路由及升级恢复见[英文完整说明](../README.md)。
+
+退出菜单及其他用户会话中的菜单，运行 `AWDL-Manager-Uninstall-0.3.0-preview.pkg`（按钮虽显示 Install，实际执行卸载），或从已审查的源码运行 `sudo /bin/bash uninstall.sh`。卸载停止服务、移除安装文件并尝试恢复 AWDL 为 UP；个人偏好不保证全部清除。
+
+## 已知限制
+抑制 AWDL 可能影响 AirDrop、随航和点对点 AirPlay；无法阻止 macOS 尝试开启 AWDL，也不保证零延迟尖峰。未知路由不会主动恢复此前关闭的 AWDL。正常升级、重启、有线睡眠唤醒、非管理员请求拒绝、卸载及重新安装已初步验证；故障注入恢复、更多硬件及系统、多用户授权、长期能耗仍待验证。不是稳定或经审计的发行版。
+
+MIT 许可证；与 Apple 无关联。

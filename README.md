@@ -1,6 +1,6 @@
 # AWDL Manager for macOS
 
-**v0.3.0 — development preview; limited real-machine testing, not a stable release.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
+**v0.3.0 — public preview candidate; limited real-machine testing, not a stable release.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
 
 [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md)
 
@@ -22,15 +22,15 @@ AWDL is required by some AirDrop, Sidecar, peer-to-peer AirPlay and other Contin
 
 macOS 13 or later is the build target. Actual compatibility across versions and Macs remains to be tested. Preview packages are unsigned and not notarized. Review the source and verify the build before granting administrator access. Do not disable Gatekeeper or SIP.
 
-1. See [GitHub Actions](https://github.com/yfsfan/AWDL-Manager/actions) for a successful build of the preview branch, and obtain its artifact if available. Alternatively build from source as an ordinary user (Xcode Command Line Tools required only for building).
+1. Download the installer, uninstaller and checksums from [GitHub Releases](https://github.com/yfsfan/AWDL-Manager/releases) when published. Reviewed CI artifacts are also available from [Actions](https://github.com/yfsfan/AWDL-Manager/actions). Alternatively build from source as an ordinary user (Xcode Command Line Tools required only for building).
 2. For a healthy v0.2.0/v0.3.0 PKG installation with automatic discovery, install over the old version. The installer attempts to stop the current console user's installed menu safely and restart it if login startup is not disabled. Sign out other users running the menu before upgrading. The preview preserves the saved mode and leaves per-user login overrides and preferences untouched. CLI-only, disabled, custom-configured or partial installs are not supported by in-place upgrade. Back up first; initial real-machine upgrade and menu restoration have been observed on one Apple Silicon Mac, but failure recovery and other environments remain unverified.
 3. Open the installer on the startup disk, authenticate and follow Installer. If macOS blocks the unsigned package, prefer building from reviewed source rather than weakening system security.
 4. A fresh install starts in Automatic mode; an upgrade restores the previous mode. The installer attempts to start the current console user's menu if login startup is not disabled; if launchd cannot start it, open **AWDL Manager** in Applications. Menu login startup is enabled by default unless macOS or a previous per-user setting disables it. Installing v0.3 delegates the three fixed mode changes to the active console administrator; no further password should be needed. Any local process under that user identity can request the same three modes; other users are denied. See SECURITY.md.
 
-Build from the reviewed branch:
+Build from the reviewed release tag when published (before publication, use the v0.3-preview branch):
 
 ```sh
-git clone --branch v0.3-preview https://github.com/yfsfan/AWDL-Manager.git
+git clone --branch v0.3.0 https://github.com/yfsfan/AWDL-Manager.git
 cd AWDL-Manager
 make test
 make pkg
@@ -92,13 +92,13 @@ CTL=/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl
 
 Allow restores AWDL once on entering that policy, rather than forcing it up repeatedly. Existing direct ifconfig aliases do not change the saved mode. The menu app uses a narrow local socket via an unprivileged client and never runs as root. The sudo CLI remains available. Quit Menu leaves the daemon running; disable menu login startup to stop it launching at the next GUI login. The system daemon is independent.
 
-Quit any manually opened menu instances, sign out other GUI users, then open the uninstall package or run from reviewed source:
+Quit any manually opened menu instances, sign out other GUI users, then open the uninstall package (macOS Installer uses the button **Install**, but this package executes the removal script) or run from reviewed source:
 
 ```sh
 sudo /bin/bash uninstall.sh
 ```
 
-The uninstaller stops the daemon, removes its known files and menu application, and requests AWDL restoration.
+The uninstaller stops the daemon, removes its known files and menu application, and requests AWDL restoration. User preferences and caches are not exhaustively removed or verified.
 
 ## Validation
 

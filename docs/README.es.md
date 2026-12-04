@@ -1,37 +1,28 @@
 # AWDL Manager para macOS
 
-## Vista previa v0.2.0
+**v0.3.0 — vista previa pública.** Gestiona AWDL según la ruta de red real para reducir las variaciones de latencia Wi-Fi.
 
-Detección automática de interfaces, barra de menús nativa, ocho idiomas y compilación PKG universal para macOS 13+. El servicio arranca con el sistema y el menú con la sesión (configurable por separado). Cambiar de modo requiere autorización de administrador. Vista previa sin firma ni notarización; desinstalar primero la versión antigua. `make pkg` genera archivos en `build/dist/`. Consulte [la guía actual](../README.md). Lo siguiente es una referencia de la CLI anterior.
-
-**v0.1.0 — vista previa experimental del código fuente.** Gestiona AWDL según la ruta LAN real para reducir la latencia y la variación del retardo Wi-Fi.
-
-[English](../README.md) · [Seguridad](../SECURITY.md) · [Pruebas](TESTING.md)
+[English](../README.md) · [Descarga](https://github.com/yfsfan/AWDL-Manager/releases) · [Seguridad](../SECURITY.md) · [Pruebas](TESTING.md)
 
 ## Funciones
-auto: suprime AWDL con Wi-Fi, lo permite con interfaces cableadas configuradas y no actúa si la ruta es desconocida. block: desactiva AWDL al detectar su reactivación. allow: permite AWDL. status: muestra el estado. Escucha eventos de rutas y verifica cada cinco segundos como respaldo. No impide que macOS intente reactivar AWDL. AirDrop y otras funciones de Continuity pueden verse afectadas.
+- Automatic: inhibe AWDL en Wi-Fi, lo permite en Ethernet e intenta restaurarlo una vez al cambiar; no modifica rutas desconocidas. Block desactiva las reactivaciones; Allow permite sin forzar continuamente.
+- Si una VPN controla la ruta predeterminada, comprueba una única puerta de enlace IPv4 física; no hace suposiciones ante varias puertas o rutas desconocidas.
+- Icono nativo AW/DL (opaco UP, atenuado DOWN, ? desconocido), modo abreviado opcional y panel de tres columnas: red, AWDL y servicio.
+- Demonio C al arrancar, menú Swift/AppKit al iniciar sesión con ajuste independiente. Eventos de rutas, intervalo mínimo de 250 ms y comprobación de respaldo cada 5 s.
+- El administrador de la consola activa cambia de modo sin repetir la contraseña. Los procesos del mismo usuario tienen este permiso limitado; la interfaz no se ejecuta como root.
+- Ocho idiomas, PKG universal Apple Silicon/Intel y desinstalador separado. Sin dependencias externas de ejecución, telemetría, cambios SUID ni SIP.
 
-## Instalación
-Requiere macOS, Xcode Command Line Tools y permisos de administrador. Revisar el código y compilar como usuario normal:
-```sh
-make test
-make
-networksetup -listallhardwareports
-route -n get 192.168.1.1
-```
-Ejemplo: sustituir la IPv4 LAN y las interfaces por las reales. Usar - si no hay interfaz cableada.
-```sh
-sudo /bin/bash install.sh 192.168.1.1 en0 en5,en6
-```
-No usa SUID, no modifica SIP ni descarga código adicional. No relajar permisos del sistema si falla la comprobación.
+## Instalación y actualización
+Objetivo de compilación macOS 13+, probado inicialmente en un único Mac Apple Silicon. Sin firma Developer ID ni notarización. Revisar el código; no desactivar Gatekeeper ni SIP.
 
-## Control y desinstalación
-```sh
-CTL=/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl
-"$CTL" status
-sudo "$CTL" block
-sudo "$CTL" allow
-sudo "$CTL" auto
-sudo /bin/bash uninstall.sh
-```
-Para actualizar, desinstalar y volver a compilar. Sin interfaz gráfica de barra de menús. Pendientes las pruebas en Mac real, suspensión, consumo y cambio a Ethernet. Una ruta desconocida puede dejar AWDL desactivado; usar allow si hace falta. Licencia MIT.
+Descargar PKG y SHA256SUMS.txt de [Releases](https://github.com/yfsfan/AWDL-Manager/releases) (tras publicar) o [CI](https://github.com/yfsfan/AWDL-Manager/actions). `shasum -a 256 -c SHA256SUMS.txt` comprueba integridad, no identidad. Abrir `AWDL-Manager-0.3.0-preview.pkg` y autenticar. Instalación nueva en Automatic. Las instalaciones PKG v0.2/v0.3 sanas con detección automática permiten actualizar encima: intenta cerrar y reabrir el menú, conservando modo y ajustes de inicio de sesión. Cerrar menús de otros usuarios; instalaciones CLI, personalizadas, incompletas o desactivadas quedan excluidas. Hacer copia previa; abrir la app en Applications si no aparece.
+
+## Uso, compilación y desinstalación
+Copy Diagnostics copia estados a petición sin registros brutos, nombres de usuario ni IP. Cerrar el menú no detiene el demonio.
+Con Xcode Command Line Tools ejecutar `make test` y `make pkg` sin privilegios (build/dist/). CLI, rutas personalizadas y recuperación: [guía completa](../README.md).
+Cerrar todos los menús y abrir `AWDL-Manager-Uninstall-0.3.0-preview.pkg` (Install ejecuta la desinstalación), o ejecutar `sudo /bin/bash uninstall.sh` desde código revisado. Elimina servicios y archivos conocidos e intenta restaurar AWDL; no garantiza eliminar todas las preferencias personales.
+
+## Limitaciones
+Puede afectar AirDrop, Sidecar y AirPlay entre pares. No impide todos los intentos de activación ni picos de latencia; una ruta desconocida no restaura AWDL. Actualización normal, reinicio, suspensión con cable, rechazo de un no administrador, desinstalación y reinstalación observados en un Mac. Recuperación ante fallos, otros equipos/OS, múltiples usuarios y consumo a largo plazo pendientes. No es una versión estable ni auditada.
+
+Licencia MIT. No afiliado a Apple.

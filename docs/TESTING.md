@@ -18,7 +18,7 @@ Use a local terminal, not a sole remote-access path. Keep original network setti
 
 ## Known gaps
 
-The CI and single-Mac observations below do not establish broad hardware or OS compatibility, security audit, sustained energy impact, complete failure recovery or sleep/wake reliability. Keep the preview designation until release acceptance is completed.
+The CI and single-Mac observations below do not establish broad hardware or OS compatibility, security audit, sustained energy impact, complete failure recovery or sleep/wake reliability. The v0.3.0 public release candidate retains the pre-release designation because these gaps remain.
 
 ## v0.2 acceptance checklist
 
