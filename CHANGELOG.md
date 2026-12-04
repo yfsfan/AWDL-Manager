@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.3.0 preview (development)
-- Borderless 2×2 AW/DL status monogram, with optional expanded mode display and accessible exact status.
+- Borderless 2×2 AW/DL status monogram (solid up, dim down, hollow unknown), with optional expanded mode display and accessible exact status.
 - Native app icon generated during build; on-demand, read-only interface inspection in menu.
 - Existing AWDL decision loop and discovery algorithms unchanged. Authorization and upgrade work are separate milestones.
 
