@@ -61,3 +61,7 @@ Use Copy Diagnostics in the menu. Compare reported interface and AWDL flag with 
 ## v0.3.1 lifecycle acceptance (pending)
 
 CI checks non-root CLI start/stop denial, the original mode parser, shell syntax, both architectures and package structure. It does not perform a privileged stop/start on the runner. On the test Mac, upgrade from running v0.3.0; set Block, select Quit AWDL Manager, authorize, verify no daemon or menu process, no system job and AWDL UP. Reopen from Applications, authorize, verify a single running daemon and menu, saved Block and AWDL DOWN. Cancel authorization on quit: verify the menu remains and no stop occurs. Test reboot after quit with login startup enabled, then confirm Automatic on Ethernet/Wi-Fi. Test Start Service retry after cancellation if needed. Verify upgrades with the daemon running and uninstall after full quit. Record observations, not assumed outcomes.
+
+### Observed v0.3.1 upgrade preparation failure
+
+An attempted v0.3.0 to v0.3.1 upgrade aborted in preinstall while stopping the menu. The old package receipt and saved mode remained, the backup existed, both processes were absent, and AWDL was UP. The exact failing sub-operation is not established. Subsequent code checks actual launchd registration after bootout, adds diagnostic messages, and resumes unchanged services on pre-payload failure instead of rewriting files via the payload recovery script. This correction and recovery remain to be tested on a physical Mac.
