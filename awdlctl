@@ -20,8 +20,10 @@ running() {
   state=$(/bin/launchctl print "system/$LABEL" 2>/dev/null) || return 1
   [[ "$state" == *"state = running"* ]]
 }
-daemon_present() {
-  /bin/ps -axww -o comm= | /usr/bin/awk -v path="$DIR/awdl-manager" '$0==path {found=1} END {exit !found}'
+daemon_absent() {
+  local snapshot
+  snapshot=$(/bin/ps -axww -o comm=) || return 1
+  printf '%s\n' "$snapshot" | /usr/bin/awk -v path="$DIR/awdl-manager" '{sub(/^[[:space:]]+/,""); sub(/[[:space:]]+$/,""); if ($0==path) found=1} END {exit found?1:0}'
 }
 lifecycle_check() {
   [[ $EUID == 0 ]] || { echo 'Administrator authorization required for start/stop.' >&2; return 1; }
@@ -49,7 +51,7 @@ case "$1" in
     lifecycle_check || exit 1
     if registered; then /bin/launchctl bootout "system/$LABEL"; fi
     for ((i=0;i<20;i++)); do
-      if ! registered && ! daemon_present; then
+      if ! registered && daemon_absent; then
         /sbin/ifconfig awdl0 up
         flags=$(/sbin/ifconfig awdl0)
         printf '%s\n' "$flags" | /usr/bin/grep -Eq 'flags=[0-9]+<([^>]*,)?UP(,|>)' || exit 1
