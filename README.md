@@ -19,7 +19,6 @@ The compact borderless AW/DL monogram is the default. Solid full-opacity letters
 - Automatic IPv4 gateway and physical interface detection using macOS SystemConfiguration, with an explicit CLI configuration option.
 - Native C event-driven daemon with five-second fallback and 250 ms minimum reconciliation interval.
 - System LaunchDaemon starts at boot, before login. The optional unprivileged Swift/AppKit menu starts at GUI login; its login setting can be changed independently of the daemon.
-- English, Simplified and Traditional Chinese, Japanese, Korean, German, French and Spanish menu localization.
 - Universal Apple Silicon / Intel package build, installation and uninstallation scripts. No third-party runtime dependencies, SUID or SIP changes.
 
 AWDL is required by some AirDrop, Sidecar, peer-to-peer AirPlay and other Continuity features. Suppression can affect them. This utility reacts **after** macOS activates AWDL; it cannot prevent an activation attempt or guarantee zero latency spikes.

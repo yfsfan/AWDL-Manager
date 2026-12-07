@@ -16,7 +16,7 @@
 - Native AW/DL-Anzeige (kräftig UP, blass DOWN, ? unbekannt), optionale Modusanzeige und drei Statusspalten für Netzwerk, AWDL und Dienst.
 - C-Daemon beim Systemstart, Swift/AppKit-Menü bei Anmeldung separat konfigurierbar. Routenereignisse, 250 ms Mindestintervall und 5 Sekunden Ersatzprüfung.
 - Aktiver Konsolenadministrator wechselt Modi ohne erneute Passworteingabe. Prozesse desselben Benutzers besitzen diese begrenzte Berechtigung; die GUI läuft nicht als root.
-- Acht Sprachen, universelles Apple-Silicon/Intel-PKG, separates Deinstallationspaket; keine externen Laufzeitabhängigkeiten, Telemetrie, SUID- oder SIP-Änderungen.
+- universelles Apple-Silicon/Intel-PKG, separates Deinstallationspaket; keine externen Laufzeitabhängigkeiten, Telemetrie, SUID- oder SIP-Änderungen.
 
 ## Installation und Upgrade
 Buildziel macOS 13+, bisher nur auf einem Apple-Silicon-Mac praktisch getestet. Keine Developer-ID-Signatur oder Notarisierung. Quellcode prüfen; Gatekeeper und SIP nicht deaktivieren.

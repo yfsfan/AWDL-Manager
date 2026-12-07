@@ -16,7 +16,7 @@
 - Icône native AW/DL (opaque UP, atténuée DOWN, ? inconnu), mode court facultatif, trois colonnes réseau, AWDL et service.
 - Démon C au démarrage, menu Swift/AppKit à la connexion avec réglage indépendant. Événements de routage, intervalle minimal 250 ms, contrôle de secours 5 s.
 - L'administrateur de la console active change de mode sans ressaisir le mot de passe. Les processus du même utilisateur disposent aussi de ce droit limité ; le menu ne tourne pas en root.
-- Huit langues, PKG universel Apple Silicon/Intel, désinstalleur séparé ; aucune dépendance d'exécution tierce, télémétrie, modification SUID ou SIP.
+- PKG universel Apple Silicon/Intel, désinstalleur séparé ; aucune dépendance d'exécution tierce, télémétrie, modification SUID ou SIP.
 
 ## Installation et mise à jour
 Cible de compilation macOS 13+, essais physiques sur un seul Mac Apple Silicon. Pas de signature Developer ID ni de notarisation. Vérifier le code source, ne pas désactiver Gatekeeper ou SIP.

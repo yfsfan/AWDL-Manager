@@ -16,7 +16,7 @@
 - 原生 AW/DL 菜单栏图标（实色 UP、淡色 DOWN、问号未知），可显示 auto/block/allow；顶部三列展示网络、AWDL、服务状态。
 - C 后台服务随系统启动，Swift/AppKit 菜单随登录启动，可独立关闭。路由事件驱动、250ms 最小检查间隔、5 秒兜底检查。
 - 当前控制台管理员切换模式无需重复输入密码；同一用户身份的其他本地进程也具有此有限权限。菜单不以 root 运行。
-- 八种语言、Apple Silicon / Intel 通用 PKG、独立卸载包；无第三方运行依赖、遥测、SUID 或 SIP 修改。
+- Apple Silicon / Intel 通用 PKG、独立卸载包；无第三方运行依赖、遥测、SUID 或 SIP 修改。
 
 ## 安装及升级
 构建目标 macOS 13+，仅一台 Apple Silicon Mac 完成初步实测。安装包未获 Developer ID 签名及苹果公证，可能触发 Gatekeeper 提示。请审查源码，不要关闭 Gatekeeper 或 SIP。

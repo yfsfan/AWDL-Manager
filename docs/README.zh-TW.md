@@ -16,7 +16,7 @@
 - AW/DL 原生選單列圖示（實色 UP、淡色 DOWN、問號未知），可顯示 auto/block/allow；三欄顯示網路、AWDL 與服務。
 - C 背景服務隨開機啟動，Swift/AppKit 選單隨登入啟動，可獨立停用。路由事件、250ms 最小檢查間隔及五秒備援。
 - 目前控制台管理員切換模式無須重複輸入密碼，同一使用者身分的程序亦有此有限權限。選單不以 root 執行。
-- 八種語言、Apple Silicon/Intel 通用 PKG、獨立移除包；無第三方執行依賴、遙測、SUID 或 SIP 修改。
+- Apple Silicon/Intel 通用 PKG、獨立移除包；無第三方執行依賴、遙測、SUID 或 SIP 修改。
 
 ## 安裝與升級
 建置目標 macOS 13+；僅一台 Apple Silicon Mac 完成初步實測。安裝包未獲 Developer ID 簽署及公證，可能出現 Gatekeeper 提示。請審查原始碼，不要停用 Gatekeeper 或 SIP。

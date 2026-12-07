@@ -7,7 +7,7 @@ A lightweight native macOS utility to manage Apple Wireless Direct Link (AWDL) b
 - Native AW/DL menu icon with optional short mode text and three-column status panel.
 - Active console administrator can change the three fixed modes without repeated elevation. The capability belongs to the user identity, not the app alone.
 - Healthy v0.2/v0.3 PKG installations can upgrade in place with saved mode and login preference preservation, automatic menu stop/restart, and best-effort recovery.
-- Separate system daemon and menu login lifecycle, on-demand diagnostics, eight menu languages.
+- Separate system daemon and menu login lifecycle, on-demand diagnostics.
 - Universal Apple Silicon/Intel build targeting macOS 13+, standalone uninstall PKG, no third-party runtime dependencies or telemetry.
 
 ## Downloads

@@ -16,7 +16,7 @@
 - AW/DL 메뉴 아이콘(진한 UP, 흐린 DOWN, ? 미확인), 선택적 모드 표시, 네트워크·AWDL·서비스 3열 상태 패널.
 - C 데몬은 부팅 시, Swift/AppKit 메뉴는 로그인 시 시작(별도 설정 가능). 경로 이벤트, 250ms 최소 간격, 5초 보조 검사.
 - 현재 콘솔 관리자는 모드 변경 시 반복 암호 입력이 필요 없습니다. 동일 사용자 프로세스에도 이 제한 권한이 부여됩니다. GUI는 root로 실행되지 않습니다.
-- 8개 언어, Apple Silicon/Intel 범용 PKG 및 제거 패키지. 외부 런타임 의존성, 원격 측정, SUID, SIP 변경 없음.
+- Apple Silicon/Intel 범용 PKG 및 제거 패키지. 외부 런타임 의존성, 원격 측정, SUID, SIP 변경 없음.
 
 ## 설치 및 업데이트
 빌드 대상 macOS 13 이상. 실제 테스트는 Apple Silicon Mac 한 대에 한정됩니다. Developer ID 서명 및 공증 없음. 소스를 검토하고 Gatekeeper 또는 SIP를 비활성화하지 마세요.
