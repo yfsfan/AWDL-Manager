@@ -18,7 +18,7 @@ Use a local terminal, not a sole remote-access path. Keep original network setti
 
 ## Known gaps
 
-The CI and single-Mac observations below do not establish broad hardware or OS compatibility, security audit, sustained energy impact, complete failure recovery or sleep/wake reliability. The v0.3.0 public release candidate retains the pre-release designation because these gaps remain.
+The CI and single-Mac observations below do not establish broad hardware or OS compatibility, security audit, sustained energy impact, complete failure recovery or sleep/wake reliability. Published builds remain public previews regardless of GitHub's release label.
 
 ## v0.2 acceptance checklist
 
@@ -64,4 +64,4 @@ CI checks non-root CLI start/stop denial, the original mode parser, shell syntax
 
 ### Observed v0.3.1 upgrade preparation failure
 
-An attempted v0.3.0 to v0.3.1 upgrade aborted in preinstall while stopping the menu. The old package receipt and saved mode remained, the backup existed, both processes were absent, and AWDL was UP. The exact failing sub-operation is not established. Subsequent code checks actual launchd registration after bootout, adds diagnostic messages, and resumes unchanged services on pre-payload failure instead of rewriting files via the payload recovery script. This correction and recovery remain to be tested on a physical Mac.
+An attempted v0.3.0 to v0.3.1 upgrade aborted in preinstall while stopping the menu. The old package receipt and saved mode remained, the backup existed, both processes were absent, and AWDL was UP. The exact failing sub-operation is not established. Subsequent code checks actual launchd registration after bootout, adds diagnostic messages, and resumes unchanged services on pre-payload failure instead of rewriting files via the payload recovery script. On December 7, 2026, the tester successfully ran manual recovery: v0.3.0 receipt and auto mode remained, both processes ran, and AWDL was UP. A second attempt was refused because the recovery backup still existed. After archiving it, the tester reported successful overlay installation of build `4269d8d` (CI run [47781485056](https://github.com/yfsfan/AWDL-Manager/actions/runs/47781485056)); the screenshot showed Quit AWDL Manager, Ethernet, AWDL Enabled and Service Running. This establishes the observed upgrade, not the full quit/reopen lifecycle or automatic failure recovery. The exact original stop failure is not established.

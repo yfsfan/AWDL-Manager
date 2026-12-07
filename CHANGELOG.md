@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.3.1 — development preview
+## 0.3.1 — public preview
 - Replace Quit Menu (Keep Service) with Quit AWDL Manager: explicit administrator-authorized daemon unload, AWDL restoration, then menu exit. Reopening can restore the saved mode through a fixed service start command.
 - Preserve startup settings and existing password-free mode changes; no new resident process.
-- Keep language navigation without redundant language-count descriptions; update CI Actions to Node.js 24 runtimes.
-- Physical Mac acceptance of the changed lifecycle is pending.
+- Update CI Actions to Node.js 24 runtimes.
+- Verify actual launchd unload state and resume unchanged services on pre-payload failure; manual recovery and subsequent overlay upgrade observed on one Apple Silicon Mac. Full quit/reopen acceptance is pending.
 
 ## 0.3.0 — public preview candidate
 - Borderless 2×2 AW/DL status monogram (solid up, dim down, AW / ? for unknown), with optional short mode token, shared icon/text opacity, and accessible exact status.

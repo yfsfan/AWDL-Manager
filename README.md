@@ -1,6 +1,6 @@
 # AWDL Manager for macOS
 
-**v0.3.1 — development preview; limited real-machine testing, not a stable release.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
+**v0.3.1 — public preview; limited real-machine testing, not a stable release.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
 
 [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md)
 
@@ -27,15 +27,15 @@ AWDL is required by some AirDrop, Sidecar, peer-to-peer AirPlay and other Contin
 
 macOS 13 or later is the build target. Actual compatibility across versions and Macs remains to be tested. Preview packages are unsigned and not notarized. Review the source and verify the build before granting administrator access. Do not disable Gatekeeper or SIP.
 
-1. Download the installer, uninstaller and checksums from [GitHub Releases](https://github.com/yfsfan/AWDL-Manager/releases) when published. Reviewed CI artifacts are also available from [Actions](https://github.com/yfsfan/AWDL-Manager/actions). Alternatively build from source as an ordinary user (Xcode Command Line Tools required only for building).
-2. For a healthy v0.2.0/v0.3.0/v0.3.1 PKG installation with automatic discovery, install over the old version. The installer attempts to stop the current console user's installed menu safely and restart it if login startup is not disabled. Sign out other users running the menu before upgrading. The preview preserves the saved mode and leaves per-user login overrides and preferences untouched. Start the service before upgrading if you previously quit it. CLI-only, disabled, custom-configured or partial installs are not supported by in-place upgrade. Back up first; initial real-machine upgrade and menu restoration have been observed on one Apple Silicon Mac, but failure recovery and other environments remain unverified.
+1. Download the installer, uninstaller and checksums from [GitHub Releases](https://github.com/yfsfan/AWDL-Manager/releases). Reviewed CI artifacts are also available from [Actions](https://github.com/yfsfan/AWDL-Manager/actions). Alternatively build from source as an ordinary user (Xcode Command Line Tools required only for building).
+2. For a healthy v0.2.0/v0.3.0/v0.3.1 PKG installation with automatic discovery, install over the old version. The installer attempts to stop the current console user's installed menu safely and restart it if login startup is not disabled. Sign out other users running the menu before upgrading. The preview preserves the saved mode and leaves per-user login overrides and preferences untouched. Start the service before upgrading if you previously quit it. CLI-only, disabled, custom-configured or partial installs are not supported by in-place upgrade. Back up first; initial real-machine upgrade and menu restoration have been observed on one Apple Silicon Mac, including v0.3.1 after a menu-stop failure and successful manual recovery; interrupted payload and other environments remain unverified.
 3. Open the installer on the startup disk, authenticate and follow Installer. If macOS blocks the unsigned package, prefer building from reviewed source rather than weakening system security.
 4. A fresh install starts in Automatic mode; an upgrade restores the previous mode. The installer attempts to start the current console user's menu if login startup is not disabled; if launchd cannot start it, open **AWDL Manager** in Applications. Menu login startup is enabled by default unless macOS or a previous per-user setting disables it. Installing v0.3 delegates the three fixed mode changes to the active console administrator; no further password should be needed. Any local process under that user identity can request the same three modes; other users are denied. See SECURITY.md.
 
-Build from the reviewed development branch:
+Build from the reviewed release tag:
 
 ```sh
-git clone --branch v0.3.1-preview https://github.com/yfsfan/AWDL-Manager.git
+git clone --branch v0.3.1 https://github.com/yfsfan/AWDL-Manager.git
 cd AWDL-Manager
 make test
 make pkg
@@ -95,7 +95,7 @@ CTL=/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl
 "$CTL" allow
 ```
 
-Allow restores AWDL once on entering that policy, rather than forcing it up repeatedly. Existing direct ifconfig aliases do not change the saved mode. The menu app uses a narrow local socket via an unprivileged client and never runs as root. The sudo CLI remains available. Quit AWDL Manager requests macOS administrator authorization, unloads the system job (preventing KeepAlive restart), verifies the daemon is gone, restores AWDL UP and then closes the menu. Reopening the app after a full quit requests authorization to bootstrap the service; Start Service appears when it is unavailable. A failed or cancelled operation leaves the menu visible. The saved mode and startup settings are unchanged; the system daemon starts again at the next boot if enabled. Normal mode changes still use the existing limited IPC without repeated elevation. Root CLI alternatives: `sudo "$CTL" stop` and `sudo "$CTL" start`. This new lifecycle requires physical Mac acceptance testing.
+Allow restores AWDL once on entering that policy, rather than forcing it up repeatedly. Existing direct ifconfig aliases do not change the saved mode. The menu app uses a narrow local socket via an unprivileged client and never runs as root. The sudo CLI remains available. Quit AWDL Manager requests macOS administrator authorization, unloads the system job (preventing KeepAlive restart), verifies the daemon is gone, restores AWDL UP and then closes the menu. Reopening the app after a full quit requests authorization to bootstrap the service; Start Service appears when it is unavailable. A failed or cancelled operation leaves the menu visible. The saved mode and startup settings are unchanged; the system daemon starts again at the next boot if enabled. Normal mode changes still use the existing limited IPC without repeated elevation. Root CLI alternatives: `sudo "$CTL" stop` and `sudo "$CTL" start`. The v0.3.1 overlay upgrade and the new menu were observed on one Apple Silicon Mac; full quit, reopening and authorization cancellation are still unverified.
 
 Quit any manually opened menu instances, sign out other GUI users, then open the uninstall package (macOS Installer uses the button **Install**, but this package executes the removal script) or run from reviewed source:
 
