@@ -57,3 +57,7 @@ Remaining: active standard-user and inactive administrator authorization tests, 
 ## On-demand diagnostics
 
 Use Copy Diagnostics in the menu. Compare reported interface and AWDL flag with `awdlctl status` and `route -n get` for the local gateway; confirm no raw log, usernames, IP addresses or hardware identifiers appear. Check with wired and Wi-Fi connections and with the service stopped. No extra recurring collection should occur.
+
+## v0.3.1 lifecycle acceptance (pending)
+
+CI checks non-root CLI start/stop denial, the original mode parser, shell syntax, both architectures and package structure. It does not perform a privileged stop/start on the runner. On the test Mac, upgrade from running v0.3.0; set Block, select Quit AWDL Manager, authorize, verify no daemon or menu process, no system job and AWDL UP. Reopen from Applications, authorize, verify a single running daemon and menu, saved Block and AWDL DOWN. Cancel authorization on quit: verify the menu remains and no stop occurs. Test reboot after quit with login startup enabled, then confirm Automatic on Ethernet/Wi-Fi. Test Start Service retry after cancellation if needed. Verify upgrades with the daemon running and uninstall after full quit. Record observations, not assumed outcomes.

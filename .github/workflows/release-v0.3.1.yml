@@ -1,17 +1,17 @@
-name: Publish v0.3.0 public preview
+name: Publish v0.3.1 public preview
 on:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: release-v0.3.0
+  group: release-v0.3.1
   cancel-in-progress: false
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: make test
       - run: make CFLAGS='-O2 -Wall -Wextra -Wpedantic -Werror'
       - run: |
@@ -19,9 +19,9 @@ jobs:
           make pkg
           cd build/dist
           shasum -a 256 -c SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
-          name: v0.3.0-release-assets
+          name: v0.3.1-release-assets
           path: build/dist/
           if-no-files-found: error
           retention-days: 30
@@ -32,10 +32,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
         with:
-          name: v0.3.0-release-assets
+          name: v0.3.1-release-assets
           path: dist
       - name: Verify and publish new pre-release
         env:
@@ -44,17 +44,17 @@ jobs:
           set -euo pipefail
           cd dist
           sha256sum -c SHA256SUMS.txt
-          test -f AWDL-Manager-0.3.0-preview.pkg
-          test -f AWDL-Manager-Uninstall-0.3.0-preview.pkg
-          if gh release view v0.3.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          test -f AWDL-Manager-0.3.1-preview.pkg
+          test -f AWDL-Manager-Uninstall-0.3.1-preview.pkg
+          if gh release view v0.3.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo 'Release already exists; refusing overwrite.' >&2
             exit 1
           fi
-          if git ls-remote --exit-code --tags origin refs/tags/v0.3.0 >/dev/null; then
+          if git ls-remote --exit-code --tags origin refs/tags/v0.3.1 >/dev/null; then
             echo 'Tag already exists; refusing overwrite.' >&2
             exit 1
           else
             rc=$?
             test "$rc" -eq 2
           fi
-          gh release create v0.3.0 AWDL-Manager-0.3.0-preview.pkg AWDL-Manager-Uninstall-0.3.0-preview.pkg SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AWDL Manager v0.3.0 (Public Preview)" --prerelease --notes-file ../docs/RELEASE-v0.3.0.md
+          gh release create v0.3.1 AWDL-Manager-0.3.1-preview.pkg AWDL-Manager-Uninstall-0.3.1-preview.pkg SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AWDL Manager v0.3.1 (Public Preview)" --prerelease --notes-file ../docs/RELEASE-v0.3.1.md

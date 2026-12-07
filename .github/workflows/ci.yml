@@ -6,7 +6,7 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: make test
       - run: make CFLAGS='-O2 -Wall -Wextra -Wpedantic -Werror'
       - run: |
@@ -19,11 +19,13 @@ jobs:
           ./build/awdl-manager --inspect-network
           ! ./build/awdl-manager --inspect-network invalid
           rc=0; ./build/awdl-manager --request invalid || rc=$?; test "$rc" -eq 2
+          rc=0; ./build/awdl-manager --request start || rc=$?; test "$rc" -eq 2
+          rc=0; ./build/awdl-manager --request stop || rc=$?; test "$rc" -eq 2
           rc=0; ./build/awdl-manager --request || rc=$?; test "$rc" -eq 2
           rc=0; ./build/awdl-manager --request auto || rc=$?; test "$rc" -eq 1
       - name: Build and inspect universal packages
         run: make pkg
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: AWDL-Manager-0.3.1-preview-macOS
           path: build/dist/
