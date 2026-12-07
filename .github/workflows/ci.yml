@@ -11,6 +11,8 @@ jobs:
       - run: make CFLAGS='-O2 -Wall -Wextra -Wpedantic -Werror'
       - run: |
           for file in install.sh uninstall.sh awdlctl packaging/build-pkg.sh packaging/scripts/preinstall packaging/scripts/postinstall packaging/scripts/upgrade-common packaging/scripts/recover-upgrade; do bash -n "$file"; done
+          rc=0; /bin/bash awdlctl start || rc=$?; test "$rc" -eq 1
+          rc=0; /bin/bash awdlctl stop || rc=$?; test "$rc" -eq 1
           ./build/awdl-manager --validate 192.168.1.1 en0 en5,en6
           ! ./build/awdl-manager --validate 192.168.1.1 en0 en0
           ! ./build/awdl-manager --validate not-an-ip en0 en5
@@ -23,7 +25,7 @@ jobs:
         run: make pkg
       - uses: actions/upload-artifact@v4
         with:
-          name: AWDL-Manager-0.3.0-preview-macOS
+          name: AWDL-Manager-0.3.1-preview-macOS
           path: build/dist/
           if-no-files-found: error
           retention-days: 30

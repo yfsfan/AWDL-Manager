@@ -3,11 +3,65 @@ set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 DIR=/Library/PrivilegedHelperTools/io.github.awdlmanager
 LABEL=io.github.awdlmanager
-if [[ $# != 1 ]]; then echo 'Usage: awdlctl auto|block|allow|status' >&2; exit 2; fi
+PLIST="/Library/LaunchDaemons/$LABEL.plist"
+if [[ $# != 1 ]]; then echo 'Usage: awdlctl auto|block|allow|status|start|stop' >&2; exit 2; fi
+# Lifecycle operations require explicit OS administrator authorization.
+# Never change launchd enable/disable overrides or the saved mode.
+secure_path() {
+  local path="$1" kind="$2" perm
+  [[ ! -L "$path" && $(/usr/bin/stat -f '%u' "$path") == 0 ]] || return 1
+  if [[ "$kind" == d ]]; then [[ -d "$path" ]] || return 1; else [[ -f "$path" ]] || return 1; fi
+  perm=$(/usr/bin/stat -f '%Lp' "$path") || return 1
+  (( (8#$perm & 022) == 0 ))
+}
+registered() { /bin/launchctl print "system/$LABEL" >/dev/null 2>&1; }
+running() {
+  local state
+  state=$(/bin/launchctl print "system/$LABEL" 2>/dev/null) || return 1
+  [[ "$state" == *"state = running"* ]]
+}
+daemon_present() {
+  /bin/ps -axww -o comm= | /usr/bin/awk -v path="$DIR/awdl-manager" '$0==path {found=1} END {exit !found}'
+}
+lifecycle_check() {
+  [[ $EUID == 0 ]] || { echo 'Administrator authorization required for start/stop.' >&2; return 1; }
+  for p in /Library /Library/LaunchDaemons /Library/PrivilegedHelperTools "$DIR"; do secure_path "$p" d || return 1; done
+  secure_path "$PLIST" f && secure_path "$DIR/awdl-manager" f && secure_path "$DIR/mode" f || return 1
+  [[ ! -e "$DIR.upgrade-backup" && ! -L "$DIR.upgrade-backup" ]] || { echo 'Upgrade or recovery pending.' >&2; return 1; }
+  [[ $(/usr/libexec/PlistBuddy -c 'Print :Label' "$PLIST") == "$LABEL" &&
+     $(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:0' "$PLIST") == "$DIR/awdl-manager" ]] || return 1
+}
 case "$1" in
+  start)
+    lifecycle_check || exit 1
+    if ! registered; then
+      /bin/launchctl bootstrap system "$PLIST"
+    elif ! running; then
+      /bin/launchctl kickstart "system/$LABEL"
+    fi
+    for ((i=0;i<15;i++)); do
+      if running; then echo 'Service running.'; exit 0; fi
+      /bin/sleep 1
+    done
+    echo 'Service did not start.' >&2; exit 1
+    ;;
+  stop)
+    lifecycle_check || exit 1
+    if registered; then /bin/launchctl bootout "system/$LABEL"; fi
+    for ((i=0;i<20;i++)); do
+      if ! registered && ! daemon_present; then
+        /sbin/ifconfig awdl0 up
+        flags=$(/sbin/ifconfig awdl0)
+        printf '%s\n' "$flags" | /usr/bin/grep -Eq 'flags=[0-9]+<([^>]*,)?UP(,|>)' || exit 1
+        echo 'Service stopped; AWDL restored.'; exit 0
+      fi
+      /bin/sleep 0.25
+    done
+    echo 'Service did not stop; AWDL restoration not attempted.' >&2; exit 1
+    ;;
   status)
     printf 'Mode: '; /bin/cat "$DIR/mode"
-    if /bin/launchctl print "system/$LABEL" >/dev/null 2>&1; then echo 'Service: registered'; else echo 'Service: unavailable (or not visible)'; fi
+    if running; then echo 'Service: running'; elif registered; then echo 'Service: registered (not running)'; else echo 'Service: stopped or unavailable'; fi
     /sbin/ifconfig awdl0 | /usr/bin/head -n 1
     ;;
   auto|block|allow)
@@ -28,5 +82,5 @@ case "$1" in
       echo "Mode saved: $1 (check status after a few seconds)"
     fi
     ;;
-  *) echo 'Usage: awdlctl auto|block|allow|status' >&2; exit 2;;
+  *) echo 'Usage: awdlctl auto|block|allow|status|start|stop' >&2; exit 2;;
 esac
