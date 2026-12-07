@@ -4,7 +4,7 @@
 "Enable Menu at Login" = "开启菜单栏登录自启";
 "Disable Menu at Login" = "关闭菜单栏登录自启";
 "Open Project" = "打开项目主页";
-"Quit Menu (Keep Service)" = "退出菜单栏（保留后台）";
+
 "AWDL Manager" = "AWDL 管理器";
 "AWDL: Unknown" = "AWDL：未知";
 "AWDL: Enabled" = "AWDL：开启";
@@ -39,3 +39,9 @@
 "Running" = "运行中";
 "Unavailable" = "不可用";
 "Checking…" = "检查中…";
+"Quit AWDL Manager" = "退出 AWDL Manager";
+"Start Service" = "启动服务";
+"Service not started" = "服务未启动";
+"Authorization was cancelled or the service could not start. Try Start Service again." = "授权已取消或服务启动失败。请再次选择启动服务。";
+"AWDL Manager not closed" = "AWDL Manager 未退出";
+"Authorization was cancelled or stopping the service or restoring AWDL failed. Check the status and try again." = "授权已取消，或停止服务、恢复 AWDL 失败。请检查状态并重试。";

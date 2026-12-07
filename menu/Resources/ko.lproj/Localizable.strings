@@ -4,7 +4,7 @@
 "Enable Menu at Login" = "로그인 시 메뉴 시작";
 "Disable Menu at Login" = "로그인 시 메뉴 시작 해제";
 "Open Project" = "프로젝트 열기";
-"Quit Menu (Keep Service)" = "메뉴 종료 (서비스 유지)";
+
 "AWDL Manager" = "AWDL Manager";
 "AWDL: Unknown" = "AWDL: 알 수 없음";
 "AWDL: Enabled" = "AWDL: 활성";
@@ -39,3 +39,9 @@
 "Running" = "실행 중";
 "Unavailable" = "사용 불가";
 "Checking…" = "확인 중…";
+"Quit AWDL Manager" = "AWDL Manager 종료";
+"Start Service" = "서비스 시작";
+"Service not started" = "서비스를 시작하지 못했습니다";
+"Authorization was cancelled or the service could not start. Try Start Service again." = "인증이 취소되었거나 서비스 시작에 실패했습니다. 다시 시작해 주세요.";
+"AWDL Manager not closed" = "AWDL Manager를 종료하지 못했습니다";
+"Authorization was cancelled or stopping the service or restoring AWDL failed. Check the status and try again." = "인증이 취소되었거나 서비스 중지 또는 AWDL 복원에 실패했습니다. 상태를 확인하고 다시 시도하세요.";

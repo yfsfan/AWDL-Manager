@@ -28,7 +28,7 @@ safe_parents && secure_dir "$DIR" && secure_app "$APP" && valid_mode "$DIR/mode"
   secure_file "$DAEMON" && secure_file "$AGENT" &&
   registered "system/$LABEL" || { echo 'Incomplete or unsupported installation; refusing overwrite.' >&2; exit 1; }
 receipt=$(/usr/sbin/pkgutil --pkg-info io.github.awdlmanager.pkg 2>/dev/null) || exit 1
-printf '%s\n' "$receipt" | /usr/bin/grep -Eq '^version: 0\.[23]\.0$' || { echo 'Unsupported installed version.' >&2; exit 1; }
+printf '%s\n' "$receipt" | /usr/bin/grep -Eq '^version: 0\.([23]\.0|3\.1)$' || { echo 'Unsupported installed version.' >&2; exit 1; }
 [[ $(/usr/libexec/PlistBuddy -c 'Print :Label' "$DAEMON") == "$LABEL" &&
    $(/usr/libexec/PlistBuddy -c 'Print :Label' "$AGENT") == "$LABEL.menu" ]] || exit 1
 # The PKG has always used auto discovery; do not silently overwrite a custom
@@ -65,7 +65,27 @@ printf '%s\n' "$flag" > "$BACKUP/agent-registered"
 : > "$BACKUP/ready"
 valid_backup || exit 1
 # Backup complete: if stopping or subsequent preparation fails, restore it.
-trap 'rc=$?; if ((rc!=0)); then /bin/bash "$BACKUP/recover-upgrade" || true; fi' EXIT
+# No payload has been installed during preinstall. On preparation failure,
+# restart the unchanged installed jobs, rather than replacing their files
+# and repeating the same menu-stop operation. Retain the backup for inspection.
+resume_before_payload() {
+  local rc=$?
+  if (( rc!=0 )); then
+    echo 'Preinstall failed before payload replacement; resuming installed services.' >&2
+    if ! registered "system/$LABEL"; then
+      /bin/launchctl bootstrap system "$DAEMON" || echo 'Could not reload original daemon.' >&2
+    elif ! /bin/launchctl print "system/$LABEL" 2>/dev/null | /usr/bin/grep -q 'state = running'; then
+      /bin/launchctl kickstart "system/$LABEL" || echo 'Could not restart original daemon.' >&2
+    fi
+    if wait_service; then
+      start_console_menu "$uid" || echo 'Original daemon running; menu restoration failed.' >&2
+      echo "Original daemon running; backup retained at $BACKUP." >&2
+    else
+      echo "Original daemon not confirmed running; backup retained at $BACKUP." >&2
+    fi
+  fi
+}
+trap resume_before_payload EXIT
 stop_console_menu "$uid" || { echo "Could not stop the current AWDL Manager menu safely." >&2; exit 1; }
 stop_service "system/$LABEL"
 # Capture the last persisted mode after the old daemon has stopped.

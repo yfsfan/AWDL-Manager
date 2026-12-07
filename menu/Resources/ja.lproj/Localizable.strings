@@ -4,7 +4,7 @@
 "Enable Menu at Login" = "ログイン時にメニューを起動";
 "Disable Menu at Login" = "ログイン時の起動を無効化";
 "Open Project" = "プロジェクトを開く";
-"Quit Menu (Keep Service)" = "メニューを終了（サービスは継続）";
+
 "AWDL Manager" = "AWDL Manager";
 "AWDL: Unknown" = "AWDL：不明";
 "AWDL: Enabled" = "AWDL：有効";
@@ -39,3 +39,9 @@
 "Running" = "稼働中";
 "Unavailable" = "利用不可";
 "Checking…" = "確認中…";
+"Quit AWDL Manager" = "AWDL Manager を終了";
+"Start Service" = "サービスを開始";
+"Service not started" = "サービスを開始できませんでした";
+"Authorization was cancelled or the service could not start. Try Start Service again." = "認証が取り消されたか、サービスの開始に失敗しました。再度開始してください。";
+"AWDL Manager not closed" = "AWDL Manager を終了できませんでした";
+"Authorization was cancelled or stopping the service or restoring AWDL failed. Check the status and try again." = "認証が取り消されたか、サービスの停止または AWDL の復元に失敗しました。状態を確認して再試行してください。";

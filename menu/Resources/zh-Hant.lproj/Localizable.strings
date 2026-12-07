@@ -4,7 +4,7 @@
 "Enable Menu at Login" = "開啟選單列登入啟動";
 "Disable Menu at Login" = "關閉選單列登入啟動";
 "Open Project" = "開啟專案頁面";
-"Quit Menu (Keep Service)" = "結束選單列（保留背景服務）";
+
 "AWDL Manager" = "AWDL 管理器";
 "AWDL: Unknown" = "AWDL：未知";
 "AWDL: Enabled" = "AWDL：開啟";
@@ -39,3 +39,9 @@
 "Running" = "執行中";
 "Unavailable" = "無法使用";
 "Checking…" = "檢查中…";
+"Quit AWDL Manager" = "結束 AWDL Manager";
+"Start Service" = "啟動服務";
+"Service not started" = "服務未啟動";
+"Authorization was cancelled or the service could not start. Try Start Service again." = "授權已取消或服務啟動失敗。請再次選擇啟動服務。";
+"AWDL Manager not closed" = "AWDL Manager 未結束";
+"Authorization was cancelled or stopping the service or restoring AWDL failed. Check the status and try again." = "授權已取消，或停止服務、恢復 AWDL 失敗。請檢查狀態並重試。";

@@ -159,6 +159,9 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let menu = NSMenu()
     private var timer: Timer?
     private var busy = false
+    private var serviceBusy = false
+    private let startItem = NSMenuItem(title: L("Start Service"), action: #selector(startService), keyEquivalent: "")
+    private let quitItem = NSMenuItem(title: L("Quit AWDL Manager"), action: #selector(quit), keyEquivalent: "")
     private var copyingDiagnostics = false
     private var modeItems: [Mode: NSMenuItem] = [:]
     private let strip = StatusStrip()
@@ -196,11 +199,16 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         add(L("Copy Diagnostics"), #selector(copyDiagnostics))
         add(L("Open Project"), #selector(openProject))
-        add(L("Quit Menu (Keep Service)"), #selector(quit))
+        startItem.target = self
+        startItem.isHidden = true
+        menu.addItem(startItem)
+        quitItem.target = self
+        menu.addItem(quitItem)
         menu.autoenablesItems = false
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.refresh() }
         timer?.tolerance = 1
+        checkStartupService()
     }
     private func add(_ title: String, _ action: Selector) {
         let m = NSMenuItem(title: title, action: action, keyEquivalent: "")
@@ -229,8 +237,10 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.setAccessibilityLabel(description)
         for (key, m) in modeItems {
             m.state = mode == key ? .on : .off
-            m.isEnabled = !busy && mode != nil
+            m.isEnabled = !busy && !serviceBusy && mode != nil
         }
+        startItem.isEnabled = !busy && !serviceBusy
+        quitItem.isEnabled = !busy && !serviceBusy
     }
     @objc private func toggleDetail() {
         UserDefaults.standard.set(!UserDefaults.standard.bool(forKey: "ShowDetailedMenuBar"), forKey: "ShowDetailedMenuBar")
@@ -249,11 +259,13 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // This check is intentionally performed only when opening the menu.
         run("/bin/launchctl", ["print", service]) { [weak self] code, output in
             guard let self = self else { return }
-            self.strip.setService(code == 0 && output.contains("state = running"))
+            let running = code == 0 && output.contains("state = running")
+            self.strip.setService(running)
+            self.startItem.isHidden = running
         }
     }
     @objc private func changeMode(_ sender: NSMenuItem) {
-        guard !busy, let raw = sender.representedObject as? String, let mode = Mode(rawValue: raw) else { return }
+        guard !busy, !serviceBusy, let raw = sender.representedObject as? String, let mode = Mode(rawValue: raw) else { return }
         busy = true
         refresh()
         run(helper, ["--request", mode.rawValue]) { [weak self] code, _ in
@@ -361,7 +373,54 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func openProject() {
         if let url = URL(string: "https://github.com/yfsfan/AWDL-Manager") { NSWorkspace.shared.open(url) }
     }
-    @objc private func quit() { NSApp.terminate(nil) }
+    // Only explicit Quit and reopening a stopped installation request OS
+    // administrator authorization. The mode socket remains unchanged.
+    // Never call this from applicationWillTerminate (logout/upgrade).
+    private func lifecycle(_ start: Bool, completion: @escaping (Bool) -> Void) {
+        let verb = start ? "start" : "stop"
+        let script = "do shell script \"'"+ctl+"' "+verb+"\" with administrator privileges"
+        run("/usr/bin/osascript", ["-e", script]) { code, _ in completion(code == 0) }
+    }
+    private func checkStartupService() {
+        run("/bin/launchctl", ["print", service]) { [weak self] code, output in
+            guard let self = self else { return }
+            let running = code == 0 && output.contains("state = running")
+            self.strip.setService(running)
+            self.startItem.isHidden = running
+            // Do not prompt automatically from a launchd login agent, which
+            // may start before the system service. Manual launch can resume.
+            if code != 0 && ProcessInfo.processInfo.environment["XPC_SERVICE_NAME"] != agent {
+                self.startService()
+            }
+        }
+    }
+    @objc private func startService() {
+        guard !busy, !serviceBusy else { return }
+        serviceBusy = true
+        refresh()
+        lifecycle(true) { [weak self] ok in
+            guard let self = self else { return }
+            self.serviceBusy = false
+            self.startItem.isHidden = ok
+            self.strip.setService(ok)
+            self.refresh()
+            if !ok { self.alert(L("Service not started"), L("Authorization was cancelled or the service could not start. Try Start Service again.")) }
+        }
+    }
+    @objc private func quit() {
+        guard !busy, !serviceBusy else { return }
+        serviceBusy = true
+        refresh()
+        lifecycle(false) { [weak self] ok in
+            guard let self = self else { return }
+            self.serviceBusy = false
+            if ok { NSApp.terminate(nil) }
+            else {
+                self.refresh()
+                self.alert(L("AWDL Manager not closed"), L("Authorization was cancelled or stopping the service or restoring AWDL failed. Check the status and try again."))
+            }
+        }
+    }
     func applicationWillTerminate(_ notification: Notification) { timer?.invalidate() }
 }
 let app = NSApplication.shared

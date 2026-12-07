@@ -1,6 +1,6 @@
 # AWDL Manager for macOS
 
-**v0.3.0 公開プレビュー** — 実際のネットワーク経路に基づき AWDL を管理し、Wi-Fi の遅延変動を軽減するツールです。
+**v0.3.1 公開プレビュー** — 実際のネットワーク経路に基づき AWDL を管理し、Wi-Fi の遅延変動を軽減するツールです。
 
 [English](../README.md) · [ダウンロード](https://github.com/yfsfan/AWDL-Manager/releases) · [セキュリティ](../SECURITY.md) · [テスト](TESTING.md)
 
@@ -21,12 +21,15 @@
 ## インストール・更新
 ビルド対象 macOS 13 以降。実機確認は Apple Silicon Mac 1台のみ。Developer ID 署名・公証なし。ソースを確認し、Gatekeeper や SIP を無効化しないでください。
 
-[Releases](https://github.com/yfsfan/AWDL-Manager/releases)（公開後）または [CI](https://github.com/yfsfan/AWDL-Manager/actions) から PKG と SHA256SUMS.txt を取得し、`shasum -a 256 -c SHA256SUMS.txt` で完全性を確認します（発行者の認証ではありません）。`AWDL-Manager-0.3.0-preview.pkg` を開いて認証。新規は Automatic。正常な v0.2/v0.3 自動検出 PKG は上書き更新可能で、現ユーザーのメニューを停止・再起動し、モードとログイン設定を保持します。他のユーザーのメニューは終了してください。CLI・カスタム・不完全・停止設定のインストールは対象外。事前にバックアップし、メニューが現れなければ Applications から起動します。
+[Releases](https://github.com/yfsfan/AWDL-Manager/releases)（公開後）または [CI](https://github.com/yfsfan/AWDL-Manager/actions) から PKG と SHA256SUMS.txt を取得し、`shasum -a 256 -c SHA256SUMS.txt` で完全性を確認します（発行者の認証ではありません）。`AWDL-Manager-0.3.1-preview.pkg` を開いて認証。新規は Automatic。正常な v0.2/v0.3 自動検出 PKG は上書き更新可能で、現ユーザーのメニューを停止・再起動し、モードとログイン設定を保持します。他のユーザーのメニューは終了してください。CLI・カスタム・不完全・停止設定のインストールは対象外。事前にバックアップし、メニューが現れなければ Applications から起動します。
 
 ## 利用・ビルド・削除
-Copy Diagnostics は必要時に状態情報をコピーし、生ログ、ユーザー名、IP は含めません。メニューを終了してもデーモンは動作します。
+Copy Diagnostics は必要時に状態情報をコピーし、生ログ、ユーザー名、IP は含めません。AWDL Manager の終了時はデーモンを停止し、AWDL の復元を試みます。
 Xcode Command Line Tools を用意し一般ユーザーで `make test`、`make pkg`（build/dist/）。CLI のみの導入、操作、復旧は[詳細](../README.md)を参照。
-メニューをすべて終了し `AWDL-Manager-Uninstall-0.3.0-preview.pkg`（Install ボタンで削除）または確認済みソースの `sudo /bin/bash uninstall.sh` を実行。既知のファイルとサービスを削除し AWDL の復元を試みます。個人設定の完全削除は保証しません。
+メニューをすべて終了し `AWDL-Manager-Uninstall-0.3.1-preview.pkg`（Install ボタンで削除）または確認済みソースの `sudo /bin/bash uninstall.sh` を実行。既知のファイルとサービスを削除し AWDL の復元を試みます。個人設定の完全削除は保証しません。
+
+
+終了と停止後の再起動には管理者認証が必要な場合があります。通常のモード変更は従来どおりです。モードと自動起動設定は保持されます。失敗時はメニューを残し、Start Service で再試行できます。上書き更新前にサービスを起動してください。
 
 ## 制限
 AirDrop、Sidecar、ピアツーピア AirPlay に影響する場合があります。macOS の有効化試行や遅延スパイクを完全には防げません。不明経路では以前の無効化を解除しません。通常更新、再起動、有線スリープ復帰、非管理者拒否、削除・再導入を初期確認済み。障害復旧、複数ユーザー、他の機種・OS、長期電力測定は未検証。安定版・監査済み製品ではありません。

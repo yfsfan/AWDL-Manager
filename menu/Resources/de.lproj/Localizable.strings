@@ -4,7 +4,7 @@
 "Enable Menu at Login" = "Menü bei Anmeldung starten";
 "Disable Menu at Login" = "Menüstart deaktivieren";
 "Open Project" = "Projekt öffnen";
-"Quit Menu (Keep Service)" = "Menü beenden (Dienst bleibt aktiv)";
+
 "AWDL Manager" = "AWDL Manager";
 "AWDL: Unknown" = "AWDL: Unbekannt";
 "AWDL: Enabled" = "AWDL: Aktiviert";
@@ -39,3 +39,9 @@
 "Running" = "Läuft";
 "Unavailable" = "Nicht verfügbar";
 "Checking…" = "Prüfen…";
+"Quit AWDL Manager" = "AWDL Manager beenden";
+"Start Service" = "Dienst starten";
+"Service not started" = "Dienst nicht gestartet";
+"Authorization was cancelled or the service could not start. Try Start Service again." = "Autorisierung abgebrochen oder Dienststart fehlgeschlagen. Erneut versuchen.";
+"AWDL Manager not closed" = "AWDL Manager nicht beendet";
+"Authorization was cancelled or stopping the service or restoring AWDL failed. Check the status and try again." = "Autorisierung abgebrochen oder Stoppen des Dienstes bzw. AWDL-Wiederherstellung fehlgeschlagen. Status prüfen und erneut versuchen.";
