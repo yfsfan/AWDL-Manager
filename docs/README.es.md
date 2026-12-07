@@ -1,6 +1,6 @@
 # AWDL Manager para macOS
 
-**v0.3.0 — vista previa pública.** Gestiona AWDL según la ruta de red real para reducir las variaciones de latencia Wi-Fi.
+**v0.3.1 — vista previa pública.** Gestiona AWDL según la ruta de red real para reducir las variaciones de latencia Wi-Fi.
 
 [English](../README.md) · [Descarga](https://github.com/yfsfan/AWDL-Manager/releases) · [Seguridad](../SECURITY.md) · [Pruebas](TESTING.md)
 
@@ -16,17 +16,20 @@
 - Icono nativo AW/DL (opaco UP, atenuado DOWN, ? desconocido), modo abreviado opcional y panel de tres columnas: red, AWDL y servicio.
 - Demonio C al arrancar, menú Swift/AppKit al iniciar sesión con ajuste independiente. Eventos de rutas, intervalo mínimo de 250 ms y comprobación de respaldo cada 5 s.
 - El administrador de la consola activa cambia de modo sin repetir la contraseña. Los procesos del mismo usuario tienen este permiso limitado; la interfaz no se ejecuta como root.
-- Ocho idiomas, PKG universal Apple Silicon/Intel y desinstalador separado. Sin dependencias externas de ejecución, telemetría, cambios SUID ni SIP.
+- PKG universal Apple Silicon/Intel y desinstalador separado. Sin dependencias externas de ejecución, telemetría, cambios SUID ni SIP.
 
 ## Instalación y actualización
 Objetivo de compilación macOS 13+, probado inicialmente en un único Mac Apple Silicon. Sin firma Developer ID ni notarización. Revisar el código; no desactivar Gatekeeper ni SIP.
 
-Descargar PKG y SHA256SUMS.txt de [Releases](https://github.com/yfsfan/AWDL-Manager/releases) (tras publicar) o [CI](https://github.com/yfsfan/AWDL-Manager/actions). `shasum -a 256 -c SHA256SUMS.txt` comprueba integridad, no identidad. Abrir `AWDL-Manager-0.3.0-preview.pkg` y autenticar. Instalación nueva en Automatic. Las instalaciones PKG v0.2/v0.3 sanas con detección automática permiten actualizar encima: intenta cerrar y reabrir el menú, conservando modo y ajustes de inicio de sesión. Cerrar menús de otros usuarios; instalaciones CLI, personalizadas, incompletas o desactivadas quedan excluidas. Hacer copia previa; abrir la app en Applications si no aparece.
+Descargar PKG y SHA256SUMS.txt de [Releases](https://github.com/yfsfan/AWDL-Manager/releases) (tras publicar) o [CI](https://github.com/yfsfan/AWDL-Manager/actions). `shasum -a 256 -c SHA256SUMS.txt` comprueba integridad, no identidad. Abrir `AWDL-Manager-0.3.1-preview.pkg` y autenticar. Instalación nueva en Automatic. Las instalaciones PKG v0.2/v0.3 sanas con detección automática permiten actualizar encima: intenta cerrar y reabrir el menú, conservando modo y ajustes de inicio de sesión. Cerrar menús de otros usuarios; instalaciones CLI, personalizadas, incompletas o desactivadas quedan excluidas. Hacer copia previa; abrir la app en Applications si no aparece.
 
 ## Uso, compilación y desinstalación
-Copy Diagnostics copia estados a petición sin registros brutos, nombres de usuario ni IP. Cerrar el menú no detiene el demonio.
+Copy Diagnostics copia estados a petición sin registros brutos, nombres de usuario ni IP. Salir de AWDL Manager detiene el demonio e intenta restaurar AWDL.
 Con Xcode Command Line Tools ejecutar `make test` y `make pkg` sin privilegios (build/dist/). CLI, rutas personalizadas y recuperación: [guía completa](../README.md).
-Cerrar todos los menús y abrir `AWDL-Manager-Uninstall-0.3.0-preview.pkg` (Install ejecuta la desinstalación), o ejecutar `sudo /bin/bash uninstall.sh` desde código revisado. Elimina servicios y archivos conocidos e intenta restaurar AWDL; no garantiza eliminar todas las preferencias personales.
+Cerrar todos los menús y abrir `AWDL-Manager-Uninstall-0.3.1-preview.pkg` (Install ejecuta la desinstalación), o ejecutar `sudo /bin/bash uninstall.sh` desde código revisado. Elimina servicios y archivos conocidos e intenta restaurar AWDL; no garantiza eliminar todas las preferencias personales.
+
+
+Salir y volver a abrir tras la parada puede requerir autorización de administrador; los cambios normales de modo siguen sin autenticación repetida. Se conservan el modo y los ajustes de inicio. Si falla, el menú permanece disponible; Start Service permite reintentar. Iniciar el servicio antes de actualizar.
 
 ## Limitaciones
 Puede afectar AirDrop, Sidecar y AirPlay entre pares. No impide todos los intentos de activación ni picos de latencia; una ruta desconocida no restaura AWDL. Actualización normal, reinicio, suspensión con cable, rechazo de un no administrador, desinstalación y reinstalación observados en un Mac. Recuperación ante fallos, otros equipos/OS, múltiples usuarios y consumo a largo plazo pendientes. No es una versión estable ni auditada.

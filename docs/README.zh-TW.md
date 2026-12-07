@@ -1,6 +1,6 @@
 # AWDL Manager（macOS）
 
-**v0.3.0 · 公開預覽版** — 依實際網路路由管理 AWDL，減少 Wi-Fi 延遲波動，有線連線時保留 Apple 接續互通功能。
+**v0.3.1 · 公開預覽版** — 依實際網路路由管理 AWDL，減少 Wi-Fi 延遲波動，有線連線時保留 Apple 接續互通功能。
 
 [English](../README.md) · [下載](https://github.com/yfsfan/AWDL-Manager/releases) · [安全說明](../SECURITY.md) · [測試記錄](TESTING.md)
 
@@ -16,19 +16,22 @@
 - AW/DL 原生選單列圖示（實色 UP、淡色 DOWN、問號未知），可顯示 auto/block/allow；三欄顯示網路、AWDL 與服務。
 - C 背景服務隨開機啟動，Swift/AppKit 選單隨登入啟動，可獨立停用。路由事件、250ms 最小檢查間隔及五秒備援。
 - 目前控制台管理員切換模式無須重複輸入密碼，同一使用者身分的程序亦有此有限權限。選單不以 root 執行。
-- 八種語言、Apple Silicon/Intel 通用 PKG、獨立移除包；無第三方執行依賴、遙測、SUID 或 SIP 修改。
+- Apple Silicon/Intel 通用 PKG、獨立移除包；無第三方執行依賴、遙測、SUID 或 SIP 修改。
 
 ## 安裝與升級
 建置目標 macOS 13+；僅一台 Apple Silicon Mac 完成初步實測。安裝包未獲 Developer ID 簽署及公證，可能出現 Gatekeeper 提示。請審查原始碼，不要停用 Gatekeeper 或 SIP。
 
-從 [Releases](https://github.com/yfsfan/AWDL-Manager/releases)（發佈後）或 [CI](https://github.com/yfsfan/AWDL-Manager/actions) 下載安裝、移除包與 SHA256SUMS.txt，以 `shasum -a 256 -c SHA256SUMS.txt` 驗證完整性（非身分證明）。執行 `AWDL-Manager-0.3.0-preview.pkg` 並授權。新安裝預設 Automatic；正常 v0.2/v0.3 自動辨識 PKG 可覆蓋升級，嘗試自動退出及恢復當前選單，保留模式與登入設定。其他使用者須先退出選單；CLI、自訂、殘缺或停用服務的安裝不支援直接升級。先備份；若選單未顯示，從 Applications 開啟。
+從 [Releases](https://github.com/yfsfan/AWDL-Manager/releases)（發佈後）或 [CI](https://github.com/yfsfan/AWDL-Manager/actions) 下載安裝、移除包與 SHA256SUMS.txt，以 `shasum -a 256 -c SHA256SUMS.txt` 驗證完整性（非身分證明）。執行 `AWDL-Manager-0.3.1-preview.pkg` 並授權。新安裝預設 Automatic；正常 v0.2/v0.3 自動辨識 PKG 可覆蓋升級，嘗試自動退出及恢復當前選單，保留模式與登入設定。其他使用者須先退出選單；CLI、自訂、殘缺或停用服務的安裝不支援直接升級。先備份；若選單未顯示，從 Applications 開啟。
 
 ## 使用、建置與移除
-Copy Diagnostics 按需複製版本、系統、介面、模式、AWDL 及服務狀態，不含原始日誌、使用者名稱或 IP。退出選單不停止背景服務。
+Copy Diagnostics 按需複製版本、系統、介面、模式、AWDL 及服務狀態，不含原始日誌、使用者名稱或 IP。退出 AWDL Manager 會停止背景服務並嘗試恢復 AWDL。
 
 安裝 Xcode Command Line Tools 後以一般使用者執行 `make test`、`make pkg`，輸出至 build/dist/。僅安裝背景服務可先執行 `make` 再執行 `sudo /bin/bash install.sh`。命令列與升級復原請參閱[完整說明](../README.md)。
 
-退出所有選單，執行 `AWDL-Manager-Uninstall-0.3.0-preview.pkg`（Install 按鈕實際執行移除）或 `sudo /bin/bash uninstall.sh`，移除服務及已知檔案並嘗試恢復 AWDL UP；個人偏好不保證完全移除。
+退出所有選單，執行 `AWDL-Manager-Uninstall-0.3.1-preview.pkg`（Install 按鈕實際執行移除）或 `sudo /bin/bash uninstall.sh`，移除服務及已知檔案並嘗試恢復 AWDL UP；個人偏好不保證完全移除。
+
+
+退出或重新開啟已停止的應用程式時可能需要管理員授權；模式切換仍無須重複授權。保留模式與自啟設定，重啟後服務依原設定啟動。失敗時保留介面；可選擇 Start Service 重試。覆蓋升級前先啟動服務。
 
 ## 限制
 AWDL 抑制可能影響 AirDrop、Sidecar 及點對點 AirPlay，不能阻止系統嘗試啟用，也不保證零延遲尖峰。未知路由不主動恢復已關閉的 AWDL。一般升級、重啟、有線睡眠喚醒、非管理員拒絕及移除重裝已初步驗證；故障注入復原、其他硬體、完整多使用者授權及長期能耗尚待驗證。非穩定或經稽核版本。
