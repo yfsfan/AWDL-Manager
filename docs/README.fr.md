@@ -1,6 +1,6 @@
 # AWDL Manager pour macOS
 
-**v0.3.1 — aperçu public.** Gère AWDL selon la route réseau réelle pour réduire les variations de latence Wi-Fi.
+**v0.3.2 — aperçu de développement.** Gère AWDL selon la route réseau réelle pour réduire les variations de latence Wi-Fi.
 
 [English](../README.md) · [Téléchargement](https://github.com/yfsfan/AWDL-Manager/releases) · [Sécurité](../SECURITY.md) · [Tests](TESTING.md)
 
@@ -18,15 +18,17 @@
 - L'administrateur de la console active change de mode sans ressaisir le mot de passe. Les processus du même utilisateur disposent aussi de ce droit limité ; le menu ne tourne pas en root.
 - PKG universel Apple Silicon/Intel, désinstalleur séparé ; aucune dépendance d'exécution tierce, télémétrie, modification SUID ou SIP.
 
+**Masquer l’icône de la barre des menus** ne modifie ni le service, ni le mode, ni le démarrage à la connexion, sans autorisation administrateur. Le réglage est conservé au démarrage de session et lors des mises à jour ; l’actualisation de l’affichage est suspendue. Rouvrez AWDL Manager depuis Applications ou Spotlight pour réafficher l’icône. Pour arrêter le service, quittez AWDL Manager.
+
 ## Installation et mise à jour
 Cible de compilation macOS 13+, essais physiques sur un seul Mac Apple Silicon. Pas de signature Developer ID ni de notarisation. Vérifier le code source, ne pas désactiver Gatekeeper ou SIP.
 
-Télécharger les PKG et SHA256SUMS.txt depuis [Releases](https://github.com/yfsfan/AWDL-Manager/releases) (après publication) ou [CI](https://github.com/yfsfan/AWDL-Manager/actions). `shasum -a 256 -c SHA256SUMS.txt` vérifie l'intégrité, pas l'identité. Ouvrir `AWDL-Manager-0.3.1-preview.pkg` et s'authentifier. Installation neuve en Automatic. Mise à jour sur une installation PKG v0.2/v0.3 saine à détection automatique : arrêt et relance du menu si possible, conservation du mode et des réglages de connexion. Quitter les menus des autres utilisateurs ; installations CLI, personnalisées, incomplètes ou désactivées exclues. Sauvegarder avant ; ouvrir l'app dans Applications si nécessaire.
+Télécharger les PKG et SHA256SUMS.txt depuis [Releases](https://github.com/yfsfan/AWDL-Manager/releases) (après publication) ou [CI](https://github.com/yfsfan/AWDL-Manager/actions). `shasum -a 256 -c SHA256SUMS.txt` vérifie l'intégrité, pas l'identité. Ouvrir `AWDL-Manager-0.3.2-preview.pkg` et s'authentifier. Installation neuve en Automatic. Mise à jour sur une installation PKG v0.2/v0.3 saine à détection automatique : arrêt et relance du menu si possible, conservation du mode et des réglages de connexion. Quitter les menus des autres utilisateurs ; installations CLI, personnalisées, incomplètes ou désactivées exclues. Sauvegarder avant ; ouvrir l'app dans Applications si nécessaire.
 
 ## Utilisation, compilation et désinstallation
 Copy Diagnostics copie des états à la demande sans journaux bruts, noms d'utilisateur ni IP. Quitter AWDL Manager arrête le démon et tente de rétablir AWDL.
 Avec Xcode Command Line Tools, exécuter `make test` et `make pkg` sans privilèges (build/dist/). CLI, routes personnalisées et récupération : [guide complet](../README.md).
-Quitter tous les menus, ouvrir `AWDL-Manager-Uninstall-0.3.1-preview.pkg` (Install lance la désinstallation) ou exécuter `sudo /bin/bash uninstall.sh` depuis le code vérifié. Supprime les services et fichiers connus, tente de réactiver AWDL ; suppression exhaustive des préférences non garantie.
+Quitter tous les menus, ouvrir `AWDL-Manager-Uninstall-0.3.2-preview.pkg` (Install lance la désinstallation) ou exécuter `sudo /bin/bash uninstall.sh` depuis le code vérifié. Supprime les services et fichiers connus, tente de réactiver AWDL ; suppression exhaustive des préférences non garantie.
 
 
 La fermeture et la réouverture après arrêt peuvent nécessiter une autorisation administrateur ; les changements de mode habituels restent sans authentification répétée. Le mode et les réglages de démarrage sont conservés. En cas d’échec, le menu reste accessible ; Start Service permet de réessayer. Démarrer le service avant une mise à jour.
