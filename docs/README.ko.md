@@ -5,10 +5,10 @@
 [English](../README.md) · [다운로드](https://github.com/yfsfan/AWDL-Manager/releases) · [보안](../SECURITY.md) · [테스트](TESTING.md)
 
 <p align="center">
-  <img src="awdl-manager-v0.3.0.webp" alt="AWDL Manager v0.3.0 실제 화면: 유선 연결, AWDL 활성화, 서비스 실행 중" width="320">
+  <img src="awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 실제 화면: 유선 연결, AWDL 활성화, 서비스 실행 중" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.0 실제 화면: 유선 연결, AWDL 활성화, 서비스 실행 중</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.2 실제 화면: 유선 연결, AWDL 활성화, 서비스 실행 중</sub></p>
 
 v0.3.2는 Apple Silicon Mac 한 대에서 설치 및 아이콘 숨기기 초기 테스트를 완료했습니다. 나머지 검증은 [테스트 기록](TESTING.md)을 참조하세요.
 

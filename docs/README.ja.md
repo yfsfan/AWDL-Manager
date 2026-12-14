@@ -5,10 +5,10 @@
 [English](../README.md) · [ダウンロード](https://github.com/yfsfan/AWDL-Manager/releases) · [セキュリティ](../SECURITY.md) · [テスト](TESTING.md)
 
 <p align="center">
-  <img src="awdl-manager-v0.3.0.webp" alt="AWDL Manager v0.3.0 実機画面：有線接続、AWDL 有効、サービス稼働中" width="320">
+  <img src="awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 実機画面：有線接続、AWDL 有効、サービス稼働中" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.0 実機画面：有線接続、AWDL 有効、サービス稼働中</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.2 実機画面：有線接続、AWDL 有効、サービス稼働中</sub></p>
 
 v0.3.2 は Apple Silicon Mac 1 台でインストールとアイコン非表示の初期実機確認を完了しました。残りの確認項目は[テスト記録](TESTING.md)を参照してください。
 

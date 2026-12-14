@@ -5,10 +5,10 @@
 [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md)
 
 <p align="center">
-  <img src="docs/awdl-manager-v0.3.0.webp" alt="AWDL Manager v0.3.0 — native menu, Ethernet, AWDL enabled, service running" width="320">
+  <img src="docs/awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 — native menu, Ethernet, AWDL enabled, service running" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.0 — native menu, Ethernet, AWDL enabled, service running</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.2 — native menu, Ethernet, AWDL enabled, service running</sub></p>
 
 v0.3.2 has passed initial installation and icon-hiding testing on one Apple Silicon Mac. See [test records](docs/TESTING.md) for remaining checks.
 

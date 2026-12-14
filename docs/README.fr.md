@@ -5,10 +5,10 @@
 [English](../README.md) · [Téléchargement](https://github.com/yfsfan/AWDL-Manager/releases) · [Sécurité](../SECURITY.md) · [Tests](TESTING.md)
 
 <p align="center">
-  <img src="awdl-manager-v0.3.0.webp" alt="AWDL Manager v0.3.0 en fonctionnement : Ethernet, AWDL activé, service actif" width="320">
+  <img src="awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 en fonctionnement : Ethernet, AWDL activé, service actif" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.0 en fonctionnement : Ethernet, AWDL activé, service actif</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.2 en fonctionnement : Ethernet, AWDL activé, service actif</sub></p>
 
 v0.3.2 a fait l’objet d’un premier essai d’installation et de masquage de l’icône sur un Mac Apple Silicon. Voir le [journal de tests](TESTING.md) pour les vérifications restantes.
 

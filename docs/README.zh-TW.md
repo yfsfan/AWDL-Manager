@@ -5,10 +5,10 @@
 [English](../README.md) · [下載](https://github.com/yfsfan/AWDL-Manager/releases) · [安全說明](../SECURITY.md) · [測試記錄](TESTING.md)
 
 <p align="center">
-  <img src="awdl-manager-v0.3.0.webp" alt="AWDL Manager v0.3.0 實機畫面：有線網路、AWDL 已啟用、服務執行中" width="320">
+  <img src="awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 實機畫面：有線網路、AWDL 已啟用、服務執行中" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.0 實機畫面：有線網路、AWDL 已啟用、服務執行中</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.2 實機畫面：有線網路、AWDL 已啟用、服務執行中</sub></p>
 
 v0.3.2 已在一台 Apple Silicon Mac 上完成初步安裝及圖示隱藏實測，剩餘驗證見[測試記錄](TESTING.md)。
 
