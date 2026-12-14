@@ -1,6 +1,6 @@
 # AWDL Manager für macOS
 
-**v0.3.2 – Entwicklungsvorschau.** Verwaltet AWDL anhand der tatsächlichen Netzwerkroute, um WLAN-Latenzschwankungen zu verringern.
+**v0.3.2 – öffentliche Vorschau.** Verwaltet AWDL anhand der tatsächlichen Netzwerkroute, um WLAN-Latenzschwankungen zu verringern.
 
 [English](../README.md) · [Download](https://github.com/yfsfan/AWDL-Manager/releases) · [Sicherheit](../SECURITY.md) · [Tests](TESTING.md)
 
@@ -10,7 +10,7 @@
 
 <p align="center"><sub>AWDL Manager v0.3.0 in Betrieb: Ethernet, AWDL aktiv, Dienst läuft</sub></p>
 
-v0.3.2 wurde auf einem Apple Silicon Mac erfolgreich installiert; das Ausblenden des Symbols wurde zunächst erprobt. Weitere Prüfungen siehe [Testprotokoll](TESTING.md). Das neueste veröffentlichte Release ist v0.3.1; v0.3.2 ist als Entwicklungsbuild verfügbar.
+v0.3.2 wurde auf einem Apple Silicon Mac erfolgreich installiert; das Ausblenden des Symbols wurde zunächst erprobt. Weitere Prüfungen siehe [Testprotokoll](TESTING.md).
 
 ## Funktionen
 - Automatic: AWDL bei WLAN unterdrücken, bei Ethernet erlauben und beim Wechsel einmal wiederherstellen; unbekannte Routen unverändert lassen. Block unterdrückt erneute Aktivierung; Allow erzwingt keine dauerhafte Aktivierung.
@@ -25,7 +25,7 @@ v0.3.2 wurde auf einem Apple Silicon Mac erfolgreich installiert; das Ausblenden
 ## Installation und Upgrade
 Buildziel macOS 13+, bisher nur auf einem Apple-Silicon-Mac praktisch getestet. Keine Developer-ID-Signatur oder Notarisierung. Quellcode prüfen; Gatekeeper und SIP nicht deaktivieren.
 
-PKGs und SHA256SUMS.txt aus [Releases](https://github.com/yfsfan/AWDL-Manager/releases) (nach Veröffentlichung) oder [CI](https://github.com/yfsfan/AWDL-Manager/actions) beziehen. `shasum -a 256 -c SHA256SUMS.txt` prüft Integrität, nicht Identität. `AWDL-Manager-0.3.2-preview.pkg` öffnen und authentifizieren. Neuinstallation startet in Automatic. Intakte v0.2/v0.3-PKG-Installationen mit automatischer Erkennung können überschrieben werden; Menü wird nach Möglichkeit beendet und neu gestartet, Modus und Anmeldeeinstellungen bleiben erhalten. Andere Benutzermenüs vorher beenden. CLI-, angepasste, unvollständige oder deaktivierte Installationen sind ausgeschlossen. Vorher sichern; falls nötig App aus Applications öffnen.
+PKGs und SHA256SUMS.txt aus [Releases](https://github.com/yfsfan/AWDL-Manager/releases) oder [CI](https://github.com/yfsfan/AWDL-Manager/actions) beziehen. `shasum -a 256 -c SHA256SUMS.txt` prüft Integrität, nicht Identität. `AWDL-Manager-0.3.2-preview.pkg` öffnen und authentifizieren. Neuinstallation startet in Automatic. Intakte v0.2/v0.3-PKG-Installationen mit automatischer Erkennung können überschrieben werden; Menü wird nach Möglichkeit beendet und neu gestartet, Modus und Anmeldeeinstellungen bleiben erhalten. Andere Benutzermenüs vorher beenden. CLI-, angepasste, unvollständige oder deaktivierte Installationen sind ausgeschlossen. Vorher sichern; falls nötig App aus Applications öffnen.
 
 ## Bedienung, Build und Deinstallation
 Copy Diagnostics kopiert Statusdaten auf Anfrage ohne Rohlogs, Benutzernamen oder IPs. AWDL Manager beenden stoppt den Daemon und versucht AWDL wiederherzustellen.

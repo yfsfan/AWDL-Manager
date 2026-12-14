@@ -1,6 +1,6 @@
 # AWDL Manager for macOS
 
-**v0.3.2 — development preview; limited real-machine testing, not a stable release.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
+**v0.3.2 — public preview; limited real-machine testing, not a stable release.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
 
 [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md)
 
@@ -10,7 +10,7 @@
 
 <p align="center"><sub>AWDL Manager v0.3.0 — native menu, Ethernet, AWDL enabled, service running</sub></p>
 
-v0.3.2 has passed initial installation and icon-hiding testing on one Apple Silicon Mac. See [test records](docs/TESTING.md) for remaining checks. The latest published Release is v0.3.1; v0.3.2 is available from the development build.
+v0.3.2 has passed initial installation and icon-hiding testing on one Apple Silicon Mac. See [test records](docs/TESTING.md) for remaining checks.
 
 ## Features
 
@@ -31,15 +31,15 @@ AWDL is required by some AirDrop, Sidecar, peer-to-peer AirPlay and other Contin
 
 macOS 13 or later is the build target. Actual compatibility across versions and Macs remains to be tested. Preview packages are unsigned and not notarized. Review the source and verify the build before granting administrator access. Do not disable Gatekeeper or SIP.
 
-1. Download the installer, uninstaller and checksums from [GitHub Releases](https://github.com/yfsfan/AWDL-Manager/releases). For the current development preview, use the CI artifacts from [Actions](https://github.com/yfsfan/AWDL-Manager/actions). Alternatively build from source as an ordinary user (Xcode Command Line Tools required only for building).
+1. Download the installer, uninstaller and checksums from [GitHub Releases](https://github.com/yfsfan/AWDL-Manager/releases). CI builds are also available from [Actions](https://github.com/yfsfan/AWDL-Manager/actions). Alternatively build from source as an ordinary user (Xcode Command Line Tools required only for building).
 2. For a healthy v0.2.0/v0.3.0/v0.3.1/v0.3.2 PKG installation with automatic discovery, install over the old version. The installer attempts to stop the current console user's installed menu safely and restart it if login startup is not disabled. Sign out other users running the menu before upgrading. The preview preserves the saved mode and leaves per-user login overrides and preferences untouched. Start the service before upgrading if you previously quit it. CLI-only, disabled, custom-configured or partial installs are not supported by in-place upgrade. Back up first; initial real-machine upgrade and menu restoration have been observed on one Apple Silicon Mac, including v0.3.1 after a menu-stop failure and successful manual recovery; interrupted payload and other environments remain unverified.
 3. Open the installer on the startup disk, authenticate and follow Installer. If macOS blocks the unsigned package, prefer building from reviewed source rather than weakening system security.
 4. A fresh install starts in Automatic mode; an upgrade restores the previous mode. The installer attempts to start the current console user's menu if login startup is not disabled; if launchd cannot start it, open **AWDL Manager** in Applications. Menu login startup is enabled by default unless macOS or a previous per-user setting disables it. Installing v0.3 delegates the three fixed mode changes to the active console administrator; no further password should be needed. Any local process under that user identity can request the same three modes; other users are denied. See SECURITY.md.
 
-Build from the main branch (currently v0.3.2 development preview):
+Build from the corresponding release tag:
 
 ```sh
-git clone --branch main https://github.com/yfsfan/AWDL-Manager.git
+git clone --branch v0.3.2 https://github.com/yfsfan/AWDL-Manager.git
 cd AWDL-Manager
 make test
 make pkg

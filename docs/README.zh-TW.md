@@ -1,6 +1,6 @@
 # AWDL Manager（macOS）
 
-**v0.3.2 · 開發預覽版** — 依實際網路路由管理 AWDL，減少 Wi-Fi 延遲波動，有線連線時保留 Apple 接續互通功能。
+**v0.3.2 · 公開預覽版** — 依實際網路路由管理 AWDL，減少 Wi-Fi 延遲波動，有線連線時保留 Apple 接續互通功能。
 
 [English](../README.md) · [下載](https://github.com/yfsfan/AWDL-Manager/releases) · [安全說明](../SECURITY.md) · [測試記錄](TESTING.md)
 
@@ -10,7 +10,7 @@
 
 <p align="center"><sub>AWDL Manager v0.3.0 實機畫面：有線網路、AWDL 已啟用、服務執行中</sub></p>
 
-v0.3.2 已在一台 Apple Silicon Mac 上完成初步安裝及圖示隱藏實測，剩餘驗證見[測試記錄](TESTING.md)。目前已發佈的最新 Release 為 v0.3.1，v0.3.2 可透過開發建置取得。
+v0.3.2 已在一台 Apple Silicon Mac 上完成初步安裝及圖示隱藏實測，剩餘驗證見[測試記錄](TESTING.md)。
 
 ## 功能
 - Automatic：Wi-Fi 時抑制 AWDL，有線時允許並嘗試恢復一次，未知路由不干預。Block 在重新啟用時關閉；Allow 允許，不持續強制啟用。
@@ -25,7 +25,7 @@ v0.3.2 已在一台 Apple Silicon Mac 上完成初步安裝及圖示隱藏實測
 ## 安裝與升級
 建置目標 macOS 13+；僅一台 Apple Silicon Mac 完成初步實測。安裝包未獲 Developer ID 簽署及公證，可能出現 Gatekeeper 提示。請審查原始碼，不要停用 Gatekeeper 或 SIP。
 
-從 [Releases](https://github.com/yfsfan/AWDL-Manager/releases)（發佈後）或 [CI](https://github.com/yfsfan/AWDL-Manager/actions) 下載安裝、移除包與 SHA256SUMS.txt，以 `shasum -a 256 -c SHA256SUMS.txt` 驗證完整性（非身分證明）。執行 `AWDL-Manager-0.3.2-preview.pkg` 並授權。新安裝預設 Automatic；正常 v0.2/v0.3 自動辨識 PKG 可覆蓋升級，嘗試自動退出及恢復當前選單，保留模式與登入設定。其他使用者須先退出選單；CLI、自訂、殘缺或停用服務的安裝不支援直接升級。先備份；若選單未顯示，從 Applications 開啟。
+從 [Releases](https://github.com/yfsfan/AWDL-Manager/releases)或 [CI](https://github.com/yfsfan/AWDL-Manager/actions) 下載安裝、移除包與 SHA256SUMS.txt，以 `shasum -a 256 -c SHA256SUMS.txt` 驗證完整性（非身分證明）。執行 `AWDL-Manager-0.3.2-preview.pkg` 並授權。新安裝預設 Automatic；正常 v0.2/v0.3 自動辨識 PKG 可覆蓋升級，嘗試自動退出及恢復當前選單，保留模式與登入設定。其他使用者須先退出選單；CLI、自訂、殘缺或停用服務的安裝不支援直接升級。先備份；若選單未顯示，從 Applications 開啟。
 
 ## 使用、建置與移除
 Copy Diagnostics 按需複製版本、系統、介面、模式、AWDL 及服務狀態，不含原始日誌、使用者名稱或 IP。退出 AWDL Manager 會停止背景服務並嘗試恢復 AWDL。

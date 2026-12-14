@@ -1,6 +1,6 @@
 # AWDL Manager for macOS
 
-**v0.3.2 開発プレビュー** — 実際のネットワーク経路に基づき AWDL を管理し、Wi-Fi の遅延変動を軽減するツールです。
+**v0.3.2 公開プレビュー** — 実際のネットワーク経路に基づき AWDL を管理し、Wi-Fi の遅延変動を軽減するツールです。
 
 [English](../README.md) · [ダウンロード](https://github.com/yfsfan/AWDL-Manager/releases) · [セキュリティ](../SECURITY.md) · [テスト](TESTING.md)
 
@@ -10,7 +10,7 @@
 
 <p align="center"><sub>AWDL Manager v0.3.0 実機画面：有線接続、AWDL 有効、サービス稼働中</sub></p>
 
-v0.3.2 は Apple Silicon Mac 1 台でインストールとアイコン非表示の初期実機確認を完了しました。残りの確認項目は[テスト記録](TESTING.md)を参照してください。最新の公開 Release は v0.3.1 です。v0.3.2 は開発ビルドから入手できます。
+v0.3.2 は Apple Silicon Mac 1 台でインストールとアイコン非表示の初期実機確認を完了しました。残りの確認項目は[テスト記録](TESTING.md)を参照してください。
 
 ## 機能
 - Automatic：Wi-Fi で AWDL を抑制し、有線では許可して切替時に一度復元を試みます。不明な経路は変更しません。Block は再有効化を検出して無効化、Allow は継続的に強制せず許可します。
@@ -25,7 +25,7 @@ v0.3.2 は Apple Silicon Mac 1 台でインストールとアイコン非表示�
 ## インストール・更新
 ビルド対象 macOS 13 以降。実機確認は Apple Silicon Mac 1台のみ。Developer ID 署名・公証なし。ソースを確認し、Gatekeeper や SIP を無効化しないでください。
 
-[Releases](https://github.com/yfsfan/AWDL-Manager/releases)（公開後）または [CI](https://github.com/yfsfan/AWDL-Manager/actions) から PKG と SHA256SUMS.txt を取得し、`shasum -a 256 -c SHA256SUMS.txt` で完全性を確認します（発行者の認証ではありません）。`AWDL-Manager-0.3.2-preview.pkg` を開いて認証。新規は Automatic。正常な v0.2/v0.3 自動検出 PKG は上書き更新可能で、現ユーザーのメニューを停止・再起動し、モードとログイン設定を保持します。他のユーザーのメニューは終了してください。CLI・カスタム・不完全・停止設定のインストールは対象外。事前にバックアップし、メニューが現れなければ Applications から起動します。
+[Releases](https://github.com/yfsfan/AWDL-Manager/releases)または [CI](https://github.com/yfsfan/AWDL-Manager/actions) から PKG と SHA256SUMS.txt を取得し、`shasum -a 256 -c SHA256SUMS.txt` で完全性を確認します（発行者の認証ではありません）。`AWDL-Manager-0.3.2-preview.pkg` を開いて認証。新規は Automatic。正常な v0.2/v0.3 自動検出 PKG は上書き更新可能で、現ユーザーのメニューを停止・再起動し、モードとログイン設定を保持します。他のユーザーのメニューは終了してください。CLI・カスタム・不完全・停止設定のインストールは対象外。事前にバックアップし、メニューが現れなければ Applications から起動します。
 
 ## 利用・ビルド・削除
 Copy Diagnostics は必要時に状態情報をコピーし、生ログ、ユーザー名、IP は含めません。AWDL Manager の終了時はデーモンを停止し、AWDL の復元を試みます。

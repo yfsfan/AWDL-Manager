@@ -1,6 +1,6 @@
 # AWDL Manager（macOS）
 
-**v0.3.2 · 开发预览版** — 根据实际网络路由管理 Apple Wireless Direct Link（AWDL），减少 Wi-Fi 延迟波动，有线连接时保留 Apple 连续互通功能。
+**v0.3.2 · 公开预览版** — 根据实际网络路由管理 Apple Wireless Direct Link（AWDL），减少 Wi-Fi 延迟波动，有线连接时保留 Apple 连续互通功能。
 
 [English](../README.md) · [下载](https://github.com/yfsfan/AWDL-Manager/releases) · [安全说明](../SECURITY.md) · [测试记录](TESTING.md)
 
@@ -10,7 +10,7 @@
 
 <p align="center"><sub>AWDL Manager v0.3.0 实机运行截图：有线网络、AWDL 已启用、服务运行中</sub></p>
 
-v0.3.2 已在一台 Apple Silicon Mac 上完成初步安装及图标隐藏实测，剩余验证见[测试记录](TESTING.md)。目前已发布的最新 Release 为 v0.3.1，v0.3.2 可通过开发构建获取。
+v0.3.2 已在一台 Apple Silicon Mac 上完成初步安装及图标隐藏实测，剩余验证见[测试记录](TESTING.md)。
 
 ## 功能
 - Automatic：Wi-Fi 时抑制 AWDL，有线时允许并在进入策略时尝试恢复一次；未知路由不干预。Block 在重新开启时关闭；Allow 允许，不持续强制开启。
@@ -25,7 +25,7 @@ v0.3.2 已在一台 Apple Silicon Mac 上完成初步安装及图标隐藏实测
 ## 安装及升级
 构建目标 macOS 13+，仅一台 Apple Silicon Mac 完成初步实测。安装包未获 Developer ID 签名及苹果公证，可能触发 Gatekeeper 提示。请审查源码，不要关闭 Gatekeeper 或 SIP。
 
-从 [GitHub Releases](https://github.com/yfsfan/AWDL-Manager/releases)（发布后）或 [CI](https://github.com/yfsfan/AWDL-Manager/actions) 下载安装包、卸载包和 SHA256SUMS.txt。在下载目录运行 `shasum -a 256 -c SHA256SUMS.txt` 校验完整性，但这不能证明开发者身份。
+从 [GitHub Releases](https://github.com/yfsfan/AWDL-Manager/releases)或 [CI](https://github.com/yfsfan/AWDL-Manager/actions) 下载安装包、卸载包和 SHA256SUMS.txt。在下载目录运行 `shasum -a 256 -c SHA256SUMS.txt` 校验完整性，但这不能证明开发者身份。
 
 双击 `AWDL-Manager-0.3.2-preview.pkg` 并授权。新安装默认 Automatic。健康的 v0.2/v0.3 自动识别 PKG 可覆盖升级，尝试自动退出并恢复当前用户菜单，保留模式和登录设置。其他用户运行菜单时请先退出对应会话；CLI、自定义、残缺或停用服务的安装不支持直接覆盖。升级前备份。若菜单未出现，可从 Applications 打开。
 
