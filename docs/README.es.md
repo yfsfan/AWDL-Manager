@@ -10,6 +10,8 @@
 
 <p align="center"><sub>AWDL Manager v0.3.0 en funcionamiento: Ethernet, AWDL activado, servicio activo</sub></p>
 
+v0.3.2 ha superado una prueba inicial de instalación y ocultación del icono en un Mac Apple Silicon. Consulta el [registro de pruebas](TESTING.md) para las verificaciones pendientes. La última Release publicada es v0.3.1; v0.3.2 está disponible como compilación de desarrollo.
+
 ## Funciones
 - Automatic: inhibe AWDL en Wi-Fi, lo permite en Ethernet e intenta restaurarlo una vez al cambiar; no modifica rutas desconocidas. Block desactiva las reactivaciones; Allow permite sin forzar continuamente.
 - Si una VPN controla la ruta predeterminada, comprueba una única puerta de enlace IPv4 física; no hace suposiciones ante varias puertas o rutas desconocidas.

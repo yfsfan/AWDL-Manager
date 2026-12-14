@@ -10,6 +10,8 @@
 
 <p align="center"><sub>AWDL Manager v0.3.0 — native menu, Ethernet, AWDL enabled, service running</sub></p>
 
+v0.3.2 has passed initial installation and icon-hiding testing on one Apple Silicon Mac. See [test records](docs/TESTING.md) for remaining checks. The latest published Release is v0.3.1; v0.3.2 is available from the development build.
+
 ## Features
 
 The compact borderless AW/DL monogram is the default. Solid full-opacity letters mean the AWDL interface is up; dim filled letters mean down, and AW above a centered question mark means unknown. All three use the same borderless square footprint. Open the menu or use its tooltip for exact status. Optional expanded display appends only the short mode token (auto, block, allow, or ?); the entire template shares the actual AWDL state opacity, with no redundant text or arrows. A single three-column native status strip displays network, AWDL and service state. Network inspection runs only when opening the menu and uses the same route classifiers; it is a separate live diagnostic, not a daemon acknowledgment. A native app icon is generated offline during package builds.
@@ -34,10 +36,10 @@ macOS 13 or later is the build target. Actual compatibility across versions and 
 3. Open the installer on the startup disk, authenticate and follow Installer. If macOS blocks the unsigned package, prefer building from reviewed source rather than weakening system security.
 4. A fresh install starts in Automatic mode; an upgrade restores the previous mode. The installer attempts to start the current console user's menu if login startup is not disabled; if launchd cannot start it, open **AWDL Manager** in Applications. Menu login startup is enabled by default unless macOS or a previous per-user setting disables it. Installing v0.3 delegates the three fixed mode changes to the active console administrator; no further password should be needed. Any local process under that user identity can request the same three modes; other users are denied. See SECURITY.md.
 
-Build from the reviewed development branch:
+Build from the main branch (currently v0.3.2 development preview):
 
 ```sh
-git clone --branch v0.3.2-preview https://github.com/yfsfan/AWDL-Manager.git
+git clone --branch main https://github.com/yfsfan/AWDL-Manager.git
 cd AWDL-Manager
 make test
 make pkg

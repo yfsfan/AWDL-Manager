@@ -10,6 +10,8 @@
 
 <p align="center"><sub>AWDL Manager v0.3.0 实机运行截图：有线网络、AWDL 已启用、服务运行中</sub></p>
 
+v0.3.2 已在一台 Apple Silicon Mac 上完成初步安装及图标隐藏实测，剩余验证见[测试记录](TESTING.md)。目前已发布的最新 Release 为 v0.3.1，v0.3.2 可通过开发构建获取。
+
 ## 功能
 - Automatic：Wi-Fi 时抑制 AWDL，有线时允许并在进入策略时尝试恢复一次；未知路由不干预。Block 在重新开启时关闭；Allow 允许，不持续强制开启。
 - VPN 占用默认路由时，尝试通过唯一物理 IPv4 网关识别实际接口；不同网关或未知路由不猜测。
