@@ -27,7 +27,7 @@ jobs:
         run: make pkg
       - uses: actions/upload-artifact@v6
         with:
-          name: AWDL-Manager-0.3.1-preview-macOS
+          name: AWDL-Manager-0.3.2-preview-macOS
           path: build/dist/
           if-no-files-found: error
           retention-days: 30

@@ -28,7 +28,7 @@ safe_parents && secure_dir "$DIR" && secure_app "$APP" && valid_mode "$DIR/mode"
   secure_file "$DAEMON" && secure_file "$AGENT" &&
   registered "system/$LABEL" || { echo 'Incomplete or unsupported installation; refusing overwrite.' >&2; exit 1; }
 receipt=$(/usr/sbin/pkgutil --pkg-info io.github.awdlmanager.pkg 2>/dev/null) || exit 1
-printf '%s\n' "$receipt" | /usr/bin/grep -Eq '^version: 0\.([23]\.0|3\.1)$' || { echo 'Unsupported installed version.' >&2; exit 1; }
+printf '%s\n' "$receipt" | /usr/bin/grep -Eq '^version: 0\.(2\.0|3\.[012])$' || { echo 'Unsupported installed version.' >&2; exit 1; }
 [[ $(/usr/libexec/PlistBuddy -c 'Print :Label' "$DAEMON") == "$LABEL" &&
    $(/usr/libexec/PlistBuddy -c 'Print :Label' "$AGENT") == "$LABEL.menu" ]] || exit 1
 # The PKG has always used auto discovery; do not silently overwrite a custom

@@ -5,6 +5,11 @@ private let ctl = "/Library/PrivilegedHelperTools/io.github.awdlmanager/awdlctl"
 private let modePath = "/Library/PrivilegedHelperTools/io.github.awdlmanager/mode"
 private let agent = "io.github.awdlmanager.menu"
 private let service = "system/io.github.awdlmanager"
+private let hiddenPreference = "HideMenuBarIcon"
+private let isLoginAgent = ProcessInfo.processInfo.environment["XPC_SERVICE_NAME"] == agent
+private func revealNotification(_ pid: pid_t) -> Notification.Name {
+    Notification.Name(agent + ".reveal." + String(pid))
+}
 private func L(_ key: String) -> String { NSLocalizedString(key, comment: "") }
 
 private enum Mode: String, CaseIterable {
@@ -169,11 +174,19 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var lastStripAWDL: Bool?
     private var stripAWDLInitialized = false
     private let detailItem = NSMenuItem(title: L("Show Mode in Menu Bar"), action: #selector(toggleDetail), keyEquivalent: "")
+    private let hideItem = NSMenuItem(title: L("Hide Menu Bar Icon"), action: #selector(hideMenuBarIcon), keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // A login agent and a manually opened app must not both show a menu.
         let instances = NSRunningApplication.runningApplications(withBundleIdentifier: "io.github.awdlmanager.menu")
-        if instances.contains(where: { $0.processIdentifier != getpid() && $0.isFinishedLaunching }) {
+        if let existing = instances.first(where: { $0.processIdentifier != getpid() && $0.isFinishedLaunching }) {
+            // LaunchServices normally sends the existing instance a reopen
+            // event. If it launches another copy, request only UI visibility.
+            if !isLoginAgent {
+                DistributedNotificationCenter.default().postNotificationName(
+                    revealNotification(existing.processIdentifier), object: nil,
+                    userInfo: nil, deliverImmediately: true)
+            }
             NSApp.terminate(nil)
             return
         }
@@ -194,6 +207,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         detailItem.target = self
         menu.addItem(detailItem)
+        hideItem.target = self
+        menu.addItem(hideItem)
         add(L("Enable Menu at Login"), #selector(enableLogin))
         add(L("Disable Menu at Login"), #selector(disableLogin))
         menu.addItem(.separator())
@@ -205,10 +220,50 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         quitItem.target = self
         menu.addItem(quitItem)
         menu.autoenablesItems = false
+        DistributedNotificationCenter.default().addObserver(
+            self, selector: #selector(receiveReveal(_:)),
+            name: revealNotification(getpid()), object: nil,
+            suspensionBehavior: .deliverImmediately)
+        // Login/installer starts preserve the user's visibility preference.
+        // A fresh manual launch must always offer a way back to the menu.
+        if !isLoginAgent { UserDefaults.standard.set(false, forKey: hiddenPreference) }
+        item.isVisible = !UserDefaults.standard.bool(forKey: hiddenPreference)
+        if item.isVisible { startRefreshTimer() }
+        checkStartupService()
+    }
+    private func startRefreshTimer() {
         refresh()
+        guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.refresh() }
         timer?.tolerance = 1
-        checkStartupService()
+    }
+    private func revealMenuBarIcon() {
+        guard let item = item else { return }
+        UserDefaults.standard.set(false, forKey: hiddenPreference)
+        NSApp.setActivationPolicy(.accessory)
+        item.isVisible = true
+        startRefreshTimer()
+    }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        revealMenuBarIcon()
+        return false
+    }
+    @objc private func receiveReveal(_ notification: Notification) {
+        DispatchQueue.main.async { [weak self] in self?.revealMenuBarIcon() }
+    }
+    @objc private func hideMenuBarIcon() {
+        guard !busy, !serviceBusy, !copyingDiagnostics else { return }
+        let confirmation = NSAlert()
+        confirmation.messageText = L("Hide Menu Bar Icon")
+        confirmation.informativeText = L("AWDL Manager will keep running. Open it from Applications to show the icon again.")
+        confirmation.addButton(withTitle: L("Hide"))
+        confirmation.addButton(withTitle: L("Cancel"))
+        NSApp.activate(ignoringOtherApps: true)
+        guard confirmation.runModal() == .alertFirstButtonReturn else { return }
+        UserDefaults.standard.set(true, forKey: hiddenPreference)
+        timer?.invalidate()
+        timer = nil
+        item.isVisible = false
     }
     private func add(_ title: String, _ action: Selector) {
         let m = NSMenuItem(title: title, action: action, keyEquivalent: "")
@@ -216,6 +271,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(m)
     }
     private func refresh() {
+        guard item.isVisible else { return }
         let up = awdlUp()
         let mode = savedMode()
         let detail = UserDefaults.standard.bool(forKey: "ShowDetailedMenuBar")
@@ -241,6 +297,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         startItem.isEnabled = !busy && !serviceBusy
         quitItem.isEnabled = !busy && !serviceBusy
+        hideItem.isEnabled = !busy && !serviceBusy && !copyingDiagnostics
     }
     @objc private func toggleDetail() {
         UserDefaults.standard.set(!UserDefaults.standard.bool(forKey: "ShowDetailedMenuBar"), forKey: "ShowDetailedMenuBar")
@@ -389,7 +446,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self.startItem.isHidden = running
             // Do not prompt automatically from a launchd login agent, which
             // may start before the system service. Manual launch can resume.
-            if code != 0 && ProcessInfo.processInfo.environment["XPC_SERVICE_NAME"] != agent {
+            if code != 0 && !isLoginAgent {
                 self.startService()
             }
         }
@@ -421,7 +478,10 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
     }
-    func applicationWillTerminate(_ notification: Notification) { timer?.invalidate() }
+    func applicationWillTerminate(_ notification: Notification) {
+        timer?.invalidate()
+        DistributedNotificationCenter.default().removeObserver(self)
+    }
 }
 let app = NSApplication.shared
 let controller = MenuController()
