@@ -45,3 +45,7 @@
 "Authorization was cancelled or the service could not start. Try Start Service again." = "授權已取消或服務啟動失敗。請再次選擇啟動服務。";
 "AWDL Manager not closed" = "AWDL Manager 未結束";
 "Authorization was cancelled or stopping the service or restoring AWDL failed. Check the status and try again." = "授權已取消，或停止服務、恢復 AWDL 失敗。請檢查狀態並重試。";
+"Hide Menu Bar Icon" = "隱藏選單列圖示";
+"AWDL Manager will keep running. Open it from Applications to show the icon again." = "AWDL Manager 將繼續在背景執行。再次從「應用程式」開啟即可恢復圖示。";
+"Hide" = "隱藏";
+"Cancel" = "取消";

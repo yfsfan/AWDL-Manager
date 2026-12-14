@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 — development preview
+- Add Hide Menu Bar Icon: keep the existing daemon and saved mode running without a menu bar icon. Open AWDL Manager from Applications or Spotlight to reveal it again.
+- Persist the per-user visibility preference for login-agent starts and upgrades; stop the existing menu refresh timer while hidden and resume it on reveal.
+- Preserve the full Quit action and existing authorization boundaries. No changes to the daemon or network policy. Initial installation and icon hiding observed on one Apple Silicon Mac; individual reopen, reboot persistence and hidden-state network switching checks remain outstanding.
+
 ## 0.3.1 — public preview
 - Replace Quit Menu (Keep Service) with Quit AWDL Manager: explicit administrator-authorized daemon unload, AWDL restoration, then menu exit. Reopening can restore the saved mode through a fixed service start command.
 - Preserve startup settings and existing password-free mode changes; no new resident process.

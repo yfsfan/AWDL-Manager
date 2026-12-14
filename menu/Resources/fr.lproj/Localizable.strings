@@ -45,3 +45,7 @@
 "Authorization was cancelled or the service could not start. Try Start Service again." = "Autorisation annulée ou démarrage impossible. Réessayez.";
 "AWDL Manager not closed" = "AWDL Manager non quitté";
 "Authorization was cancelled or stopping the service or restoring AWDL failed. Check the status and try again." = "Autorisation annulée ou échec de l’arrêt du service ou du rétablissement d’AWDL. Vérifiez l’état et réessayez.";
+"Hide Menu Bar Icon" = "Masquer l’icône de la barre des menus";
+"AWDL Manager will keep running. Open it from Applications to show the icon again." = "AWDL Manager continue de fonctionner. Rouvrez-le depuis Applications pour réafficher l’icône.";
+"Hide" = "Masquer";
+"Cancel" = "Annuler";
