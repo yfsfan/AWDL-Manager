@@ -45,3 +45,7 @@
 "Authorization was cancelled or the service could not start. Try Start Service again." = "인증이 취소되었거나 서비스 시작에 실패했습니다. 다시 시작해 주세요.";
 "AWDL Manager not closed" = "AWDL Manager를 종료하지 못했습니다";
 "Authorization was cancelled or stopping the service or restoring AWDL failed. Check the status and try again." = "인증이 취소되었거나 서비스 중지 또는 AWDL 복원에 실패했습니다. 상태를 확인하고 다시 시도하세요.";
+"Hide Menu Bar Icon" = "메뉴 막대 아이콘 숨기기";
+"AWDL Manager will keep running. Open it from Applications to show the icon again." = "AWDL Manager는 백그라운드에서 계속 실행됩니다. 응용 프로그램에서 다시 열면 아이콘이 표시됩니다.";
+"Hide" = "숨기기";
+"Cancel" = "취소";

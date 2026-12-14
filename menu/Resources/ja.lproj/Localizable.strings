@@ -45,3 +45,7 @@
 "Authorization was cancelled or the service could not start. Try Start Service again." = "認証が取り消されたか、サービスの開始に失敗しました。再度開始してください。";
 "AWDL Manager not closed" = "AWDL Manager を終了できませんでした";
 "Authorization was cancelled or stopping the service or restoring AWDL failed. Check the status and try again." = "認証が取り消されたか、サービスの停止または AWDL の復元に失敗しました。状態を確認して再試行してください。";
+"Hide Menu Bar Icon" = "メニューバーアイコンを非表示";
+"AWDL Manager will keep running. Open it from Applications to show the icon again." = "AWDL Manager はバックグラウンドで動作し続けます。「アプリケーション」から再度開くとアイコンが表示されます。";
+"Hide" = "非表示";
+"Cancel" = "キャンセル";
