@@ -1,6 +1,6 @@
 # AWDL Manager for macOS
 
-**v0.3.2 公開プレビュー** — 実際のネットワーク経路に基づき AWDL を管理し、Wi-Fi の遅延変動を軽減するツールです。
+**v0.3.3 開発プレビュー** — 実際のネットワーク経路に基づき AWDL を管理し、Wi-Fi の遅延変動を軽減するツールです。
 
 [English](../README.md) · [ダウンロード](https://github.com/yfsfan/AWDL-Manager/releases) · [セキュリティ](../SECURITY.md) · [テスト](TESTING.md)
 
@@ -22,15 +22,17 @@ v0.3.2 は Apple Silicon Mac 1 台でインストールとアイコン非表示�
 
 **メニューバーアイコンを非表示** にしてもサービス、モード、ログイン設定は変わらず、管理者認証は不要です。非表示の設定はログイン起動や上書き更新時に保持され、非表示中は表示の更新を停止します。「アプリケーション」または Spotlight から AWDL Manager を開くと再表示します。サービスを停止するには AWDL Manager を終了してください。
 
+**Show Mode in Menu Bar** と **Start Menu at Login** はネイティブスイッチです。後者はユーザーの launchd ログイン設定を読み取り、変更後に再確認します。システムサービスには影響せず、不明な状態では操作できません。VoiceOver またはスイッチコントロール利用時は通常のチェック付きメニューを使用します。追加のポーリングはなく、設定を保持します。画像は v0.3.2 のものです。v0.3.3 公開前は CI から入手してください。
+
 ## インストール・更新
 ビルド対象 macOS 13 以降。実機確認は Apple Silicon Mac 1台のみ。Developer ID 署名・公証なし。ソースを確認し、Gatekeeper や SIP を無効化しないでください。
 
-[Releases](https://github.com/yfsfan/AWDL-Manager/releases)または [CI](https://github.com/yfsfan/AWDL-Manager/actions) から PKG と SHA256SUMS.txt を取得し、`shasum -a 256 -c SHA256SUMS.txt` で完全性を確認します（発行者の認証ではありません）。`AWDL-Manager-0.3.2-preview.pkg` を開いて認証。新規は Automatic。正常な v0.2/v0.3 自動検出 PKG は上書き更新可能で、現ユーザーのメニューを停止・再起動し、モードとログイン設定を保持します。他のユーザーのメニューは終了してください。CLI・カスタム・不完全・停止設定のインストールは対象外。事前にバックアップし、メニューが現れなければ Applications から起動します。
+[Releases](https://github.com/yfsfan/AWDL-Manager/releases)または [CI](https://github.com/yfsfan/AWDL-Manager/actions) から PKG と SHA256SUMS.txt を取得し、`shasum -a 256 -c SHA256SUMS.txt` で完全性を確認します（発行者の認証ではありません）。`AWDL-Manager-0.3.3-preview.pkg` を開いて認証。新規は Automatic。正常な v0.2/v0.3 自動検出 PKG は上書き更新可能で、現ユーザーのメニューを停止・再起動し、モードとログイン設定を保持します。他のユーザーのメニューは終了してください。CLI・カスタム・不完全・停止設定のインストールは対象外。事前にバックアップし、メニューが現れなければ Applications から起動します。
 
 ## 利用・ビルド・削除
 Copy Diagnostics は必要時に状態情報をコピーし、生ログ、ユーザー名、IP は含めません。AWDL Manager の終了時はデーモンを停止し、AWDL の復元を試みます。
 Xcode Command Line Tools を用意し一般ユーザーで `make test`、`make pkg`（build/dist/）。CLI のみの導入、操作、復旧は[詳細](../README.md)を参照。
-メニューをすべて終了し `AWDL-Manager-Uninstall-0.3.2-preview.pkg`（Install ボタンで削除）または確認済みソースの `sudo /bin/bash uninstall.sh` を実行。既知のファイルとサービスを削除し AWDL の復元を試みます。個人設定の完全削除は保証しません。
+メニューをすべて終了し `AWDL-Manager-Uninstall-0.3.3-preview.pkg`（Install ボタンで削除）または確認済みソースの `sudo /bin/bash uninstall.sh` を実行。既知のファイルとサービスを削除し AWDL の復元を試みます。個人設定の完全削除は保証しません。
 
 
 終了と停止後の再起動には管理者認証が必要な場合があります。通常のモード変更は従来どおりです。モードと自動起動設定は保持されます。失敗時はメニューを残し、Start Service で再試行できます。上書き更新前にサービスを起動してください。
