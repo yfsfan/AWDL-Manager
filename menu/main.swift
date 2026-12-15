@@ -159,6 +159,39 @@ private final class StatusStrip: NSView {
     }
 }
 
+// The system draws and animates the switch. No custom glass or animation.
+// Standard menu actions remain available for keyboard selection.
+private final class SwitchRow: NSView {
+    private let label: NSTextField
+    let control = NSSwitch()
+    private let title: String
+    init(_ title: String, width: CGFloat) {
+        self.title = title
+        label = NSTextField(labelWithString: title)
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: 26))
+        autoresizingMask = [.width]
+        label.font = NSFont.menuFont(ofSize: 0)
+        label.frame = NSRect(x: 24, y: 4, width: width - 88, height: 18)
+        label.autoresizingMask = [.width]
+        label.lineBreakMode = .byTruncatingTail
+        label.setAccessibilityElement(false)
+        addSubview(label)
+        control.controlSize = .regular
+        control.frame = NSRect(x: width - 52, y: 2, width: 38, height: 22)
+        control.autoresizingMask = [.minXMargin]
+        control.setAccessibilityLabel(title)
+        addSubview(control)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+    func display(_ state: Bool?, enabled: Bool, checking: Bool = false) {
+        label.stringValue = state == nil ? title + " · " + L(checking ? "Checking…" : "Unknown") : title
+        label.textColor = enabled ? .labelColor : .secondaryLabelColor
+        control.isHidden = state == nil
+        control.state = state == true ? .on : .off
+        control.isEnabled = enabled && state != nil
+    }
+}
+
 final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var item: NSStatusItem!
     private let menu = NSMenu()
@@ -174,6 +207,16 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var lastStripAWDL: Bool?
     private var stripAWDLInitialized = false
     private let detailItem = NSMenuItem(title: L("Show Mode in Menu Bar"), action: #selector(toggleDetail), keyEquivalent: "")
+    private let loginItem = NSMenuItem(title: L("Start Menu at Login"), action: #selector(toggleLogin), keyEquivalent: "")
+    private lazy var settingsWidth: CGFloat = {
+        let font = NSFont.menuFont(ofSize: 0)
+        let labels = [L("Show Mode in Menu Bar"), L("Start Menu at Login") + " · " + L("Checking…"), L("Start Menu at Login") + " · " + L("Unknown")]
+        return max(316, ceil(labels.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0) + 92)
+    }()
+    private lazy var detailRow = SwitchRow(L("Show Mode in Menu Bar"), width: settingsWidth)
+    private lazy var loginRow = SwitchRow(L("Start Menu at Login"), width: settingsWidth)
+    private var loginState: Bool?
+    private var loginChecking = false
     private let hideItem = NSMenuItem(title: L("Hide Menu Bar Icon"), action: #selector(hideMenuBarIcon), keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -206,11 +249,19 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(.separator())
         detailItem.target = self
+        detailRow.control.target = self
+        detailRow.control.action = #selector(toggleDetail)
         menu.addItem(detailItem)
+        loginItem.target = self
+        loginRow.control.target = self
+        loginRow.control.action = #selector(toggleLogin)
+        loginItem.toolTip = L("Applies on next login. The system service is unchanged.")
+        loginRow.toolTip = loginItem.toolTip
+        menu.addItem(loginItem)
         hideItem.target = self
         menu.addItem(hideItem)
-        add(L("Enable Menu at Login"), #selector(enableLogin))
-        add(L("Disable Menu at Login"), #selector(disableLogin))
+        configureSettingsViews()
+        updateLoginDisplay()
         menu.addItem(.separator())
         add(L("Copy Diagnostics"), #selector(copyDiagnostics))
         add(L("Open Project"), #selector(openProject))
@@ -228,7 +279,10 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // A fresh manual launch must always offer a way back to the menu.
         if !isLoginAgent { UserDefaults.standard.set(false, forKey: hiddenPreference) }
         item.isVisible = !UserDefaults.standard.bool(forKey: hiddenPreference)
-        if item.isVisible { startRefreshTimer() }
+        if item.isVisible {
+            startRefreshTimer()
+            readLoginState()
+        }
         checkStartupService()
     }
     private func startRefreshTimer() {
@@ -282,6 +336,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.imagePosition = .imageOnly
         item.button?.image = detail ? (detailedIcons[mode?.rawValue ?? "?"]?[index] ?? compact) : compact
         detailItem.state = detail ? .on : .off
+        detailRow.display(detail, enabled: true)
         if !stripAWDLInitialized || lastStripAWDL != up {
             strip.setAWDL(up)
             lastStripAWDL = up
@@ -303,8 +358,17 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         UserDefaults.standard.set(!UserDefaults.standard.bool(forKey: "ShowDetailedMenuBar"), forKey: "ShowDetailedMenuBar")
         refresh()
     }
+    // Custom menu views do not receive normal keyboard events. Prefer
+    // ordinary checkmarks for users of VoiceOver or Switch Control.
+    private func configureSettingsViews() {
+        let nativeItems = NSWorkspace.shared.isVoiceOverEnabled || NSWorkspace.shared.isSwitchControlEnabled
+        detailItem.view = nativeItems ? nil : detailRow
+        loginItem.view = nativeItems ? nil : loginRow
+    }
     func menuWillOpen(_ menu: NSMenu) {
+        configureSettingsViews()
         refresh()
+        readLoginState()
         strip.setNetwork(kind: "unknown", iface: "")
         run(helper, networkArguments()) { [weak self] code, output in
             let fields = output.split(whereSeparator: { $0.isWhitespace })
@@ -332,15 +396,61 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if code != 0 { self.alert(L("Mode not changed"), L("Only the active administrator can change modes. Check the service, or use the sudo CLI.")) }
         }
     }
-    @objc private func enableLogin() { login(true) }
-    @objc private func disableLogin() { login(false) }
-    private func login(_ enabled: Bool) {
+    private func updateLoginDisplay() {
+        let enabled = loginState != nil && !loginChecking
+        loginItem.state = loginState.map { $0 ? NSControl.StateValue.on : .off } ?? .mixed
+        loginItem.isEnabled = enabled
+        loginItem.title = loginState == nil ? L("Start Menu at Login") + " · " + L(loginChecking ? "Checking…" : "Unknown") : L("Start Menu at Login")
+        loginRow.display(loginState, enabled: enabled, checking: loginChecking)
+    }
+    private func queryLogin(_ completion: @escaping (Bool?) -> Void) {
+        run("/bin/launchctl", ["print-disabled", "gui/\(getuid())"]) { code, output in
+            // If the installed definition is missing or no longer has its
+            // expected defaults, do not infer an enabled login setting.
+            let url = URL(fileURLWithPath: "/Library/LaunchAgents/\(agent).plist")
+            let data = try? Data(contentsOf: url)
+            let plist = data.flatMap { (try? PropertyListSerialization.propertyList(from: $0, options: [], format: nil)) as? [String: Any] }
+            guard code == 0, let plist = plist,
+                  plist["Label"] as? String == agent,
+                  plist["RunAtLoad"] as? Bool == true,
+                  (plist["Disabled"] as? Bool ?? false) == false else {
+                completion(nil); return
+            }
+            completion(menuLoginOverride(output, label: agent))
+        }
+    }
+    private func readLoginState() {
+        guard !loginChecking else { return }
+        loginChecking = true
+        updateLoginDisplay()
+        queryLogin { [weak self] value in
+            guard let self = self else { return }
+            self.loginState = value
+            self.loginChecking = false
+            self.updateLoginDisplay()
+        }
+    }
+    @objc private func toggleLogin() {
+        guard !loginChecking, let previous = loginState else {
+            updateLoginDisplay()
+            return
+        }
+        let desired = !previous
+        loginChecking = true
+        // Keep the confirmed state until launchctl has been read back.
+        updateLoginDisplay()
         let target = "gui/\(getuid())/\(agent)"
-        run("/bin/launchctl", [enabled ? "enable" : "disable", target]) { [weak self] code, _ in
-            if code == 0 {
-                self?.alert(enabled ? L("Login startup enabled") : L("Login startup disabled"), L("Applies on next login. The system service is unchanged."))
-            } else {
-                self?.alert(L("Login setting not changed"), L("Check your macOS login items settings."))
+        run("/bin/launchctl", [desired ? "enable" : "disable", target]) { [weak self] code, _ in
+            guard let self = self else { return }
+            self.queryLogin { [weak self] actual in
+                guard let self = self else { return }
+                self.loginState = actual
+                self.loginChecking = false
+                self.updateLoginDisplay()
+                if code != 0 || actual != desired {
+                    self.menu.cancelTracking()
+                    self.alert(L("Login setting not changed"), L("Check your macOS login items settings."))
+                }
             }
         }
     }
@@ -395,8 +505,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self.run("/bin/launchctl", ["print-disabled", "gui/\(getuid())"]) { [weak self] loginCode, loginOutput in
                     guard let self = self else { return }
                     self.copyingDiagnostics = false
-                    let line = loginOutput.components(separatedBy: .newlines).first { $0.contains("\"\(agent)\"") }
-                    let loginState = loginCode != 0 ? "Unknown" : (line?.contains("disabled") == true || line?.contains("true") == true ? "Disabled" : "Not explicitly disabled")
+                    let preference = loginCode == 0 ? menuLoginOverride(loginOutput, label: agent) : nil
+                    let loginState = preference == true ? "Not explicitly disabled" : (preference == false ? "Disabled" : "Unknown")
                     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
                     let os = ProcessInfo.processInfo.operatingSystemVersion
                     #if arch(arm64)
