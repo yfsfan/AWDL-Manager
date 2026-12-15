@@ -27,7 +27,7 @@ AWDL is required by some AirDrop, Sidecar, peer-to-peer AirPlay and other Contin
 
 **Hide Menu Bar Icon** hides the icon without stopping AWDL Manager or changing the saved mode or login setting. The per-user preference survives login-agent starts and upgrades; while hidden, the menu's three-second refresh timer is stopped. To show the icon again, open AWDL Manager from Applications (or Spotlight). This does not restart a running daemon or request administrator privileges. Use **Quit AWDL Manager** instead to stop the service.
 
-**Show Mode in Menu Bar** and **Start Menu at Login** are native switches. The latter reads and verifies the user's launchd login override (not whether the system daemon is running). Unknown settings are not shown as OFF; the control is unavailable until a recognized state can be read. VoiceOver or Switch Control uses ordinary checked menu items instead. No extra login-state polling; existing login preferences are preserved. The screenshot is still from v0.3.2; v0.3.3 is available from CI until published.
+**Show Mode in Menu Bar** and **Start Menu at Login** are independent native checked menu items. A checkmark means enabled; select the item to toggle it. The latter reads and verifies the user's launchd login override (not whether the system daemon is running). Unknown settings are labeled and temporarily unavailable rather than shown as OFF. No additional polling; existing preferences are preserved. The screenshot is still from v0.3.2; v0.3.3 is available from CI until published.
 
 ## Install (preview)
 

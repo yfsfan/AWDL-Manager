@@ -159,60 +159,6 @@ private final class StatusStrip: NSView {
     }
 }
 
-// The system draws and animates the switch. No custom glass or animation.
-// Standard menu actions remain available for keyboard selection.
-private final class SwitchRow: NSView {
-    private let label: NSTextField
-    let control = NSSwitch()
-    private let title: String
-    init(_ title: String, width: CGFloat) {
-        self.title = title
-        label = NSTextField(labelWithString: title)
-        super.init(frame: NSRect(x: 0, y: 0, width: width, height: 24))
-        autoresizingMask = [.width]
-
-        // Use the system's compact control size and natural dimensions,
-        // rather than squeezing a regular switch into a fixed rectangle.
-        control.controlSize = .small
-        control.sizeToFit()
-        let natural = control.intrinsicContentSize
-        let w = natural.width > 0 ? natural.width : 32
-        let h = natural.height > 0 ? natural.height : 18
-        let x = width - 20 - w
-        control.frame = NSRect(x: x, y: (24 - h) / 2, width: w, height: h)
-        control.autoresizingMask = [.minXMargin]
-        control.setAccessibilityLabel(title)
-        control.isContinuous = false
-
-        label.font = NSFont.menuFont(ofSize: 0)
-        label.frame = NSRect(x: 30, y: 3, width: max(0, x - 40), height: 18)
-        label.autoresizingMask = [.width]
-        label.lineBreakMode = .byTruncatingTail
-        label.setAccessibilityElement(false)
-        addSubview(label)
-
-        addSubview(control)
-    }
-    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
-    // Experimental menu-only appearance workaround. AppKit documents
-    // becomeKey() as a callback that should not be invoked directly.
-    // Do not promote this experiment without reviewing that limitation
-    // and testing menu tracking, focus and accessibility on real Macs.
-    // Never activate NSApp or make/order a different window here.
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        guard let window = window, !window.isKeyWindow else { return }
-        window.becomeKey()
-    }
-    func display(_ state: Bool?, enabled: Bool, checking: Bool = false) {
-        label.stringValue = state == nil ? title + " · " + L(checking ? "Checking…" : "Unknown") : title
-        label.textColor = enabled ? .labelColor : .secondaryLabelColor
-        control.isHidden = state == nil
-        control.state = state == true ? .on : .off
-        control.isEnabled = enabled && state != nil
-    }
-}
-
 final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var item: NSStatusItem!
     private let menu = NSMenu()
@@ -229,13 +175,6 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var stripAWDLInitialized = false
     private let detailItem = NSMenuItem(title: L("Show Mode in Menu Bar"), action: #selector(toggleDetail), keyEquivalent: "")
     private let loginItem = NSMenuItem(title: L("Start Menu at Login"), action: #selector(toggleLogin), keyEquivalent: "")
-    private lazy var settingsWidth: CGFloat = {
-        let font = NSFont.menuFont(ofSize: 0)
-        let labels = [L("Show Mode in Menu Bar"), L("Start Menu at Login") + " · " + L("Checking…"), L("Start Menu at Login") + " · " + L("Unknown")]
-        return max(316, ceil(labels.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0) + 112)
-    }()
-    private lazy var detailRow = SwitchRow(L("Show Mode in Menu Bar"), width: settingsWidth)
-    private lazy var loginRow = SwitchRow(L("Start Menu at Login"), width: settingsWidth)
     private var loginState: Bool?
     private var loginChecking = false
     private let hideItem = NSMenuItem(title: L("Hide Menu Bar Icon"), action: #selector(hideMenuBarIcon), keyEquivalent: "")
@@ -270,18 +209,12 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(.separator())
         detailItem.target = self
-        detailRow.control.target = self
-        detailRow.control.action = #selector(toggleDetail)
         menu.addItem(detailItem)
         loginItem.target = self
-        loginRow.control.target = self
-        loginRow.control.action = #selector(toggleLogin)
         loginItem.toolTip = L("Applies on next login. The system service is unchanged.")
-        loginRow.toolTip = loginItem.toolTip
         menu.addItem(loginItem)
         hideItem.target = self
         menu.addItem(hideItem)
-        configureSettingsViews()
         updateLoginDisplay()
         menu.addItem(.separator())
         add(L("Copy Diagnostics"), #selector(copyDiagnostics))
@@ -357,7 +290,6 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.imagePosition = .imageOnly
         item.button?.image = detail ? (detailedIcons[mode?.rawValue ?? "?"]?[index] ?? compact) : compact
         detailItem.state = detail ? .on : .off
-        detailRow.display(detail, enabled: true)
         if !stripAWDLInitialized || lastStripAWDL != up {
             strip.setAWDL(up)
             lastStripAWDL = up
@@ -379,15 +311,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         UserDefaults.standard.set(!UserDefaults.standard.bool(forKey: "ShowDetailedMenuBar"), forKey: "ShowDetailedMenuBar")
         refresh()
     }
-    // Custom menu views do not receive normal keyboard events. Prefer
-    // ordinary checkmarks for users of VoiceOver or Switch Control.
-    private func configureSettingsViews() {
-        let nativeItems = NSWorkspace.shared.isVoiceOverEnabled || NSWorkspace.shared.isSwitchControlEnabled
-        detailItem.view = nativeItems ? nil : detailRow
-        loginItem.view = nativeItems ? nil : loginRow
-    }
     func menuWillOpen(_ menu: NSMenu) {
-        configureSettingsViews()
         refresh()
         readLoginState()
         strip.setNetwork(kind: "unknown", iface: "")
@@ -422,7 +346,6 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         loginItem.state = loginState.map { $0 ? NSControl.StateValue.on : .off } ?? .mixed
         loginItem.isEnabled = enabled
         loginItem.title = loginState == nil ? L("Start Menu at Login") + " · " + L(loginChecking ? "Checking…" : "Unknown") : L("Start Menu at Login")
-        loginRow.display(loginState, enabled: enabled, checking: loginChecking)
     }
     private func queryLogin(_ completion: @escaping (Bool?) -> Void) {
         run("/bin/launchctl", ["print-disabled", "gui/\(getuid())"]) { code, output in
