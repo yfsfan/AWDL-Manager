@@ -164,7 +164,6 @@ private final class StatusStrip: NSView {
 private final class SwitchRow: NSView {
     private let label: NSTextField
     let control = NSSwitch()
-    private let indicator = NSImageView()
     private let title: String
     init(_ title: String, width: CGFloat) {
         self.title = title
@@ -192,28 +191,25 @@ private final class SwitchRow: NSView {
         label.setAccessibilityElement(false)
         addSubview(label)
 
-        // NSMenu can host a non-key window, where AppKit draws even an ON
-        // switch in gray. Use an independent system-accent checkmark rather
-        // than activating the app, modifying menu windows or private APIs.
-        indicator.frame = NSRect(x: 11, y: 6, width: 12, height: 12)
-        indicator.image = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)?
-            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 10, weight: .semibold))
-        indicator.imageScaling = .scaleProportionallyDown
-        indicator.contentTintColor = .controlAccentColor
-        indicator.setAccessibilityElement(false)
-        indicator.isHidden = true
-        addSubview(indicator)
         addSubview(control)
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+    // Experimental menu-only appearance workaround. AppKit documents
+    // becomeKey() as a callback that should not be invoked directly.
+    // Do not promote this experiment without reviewing that limitation
+    // and testing menu tracking, focus and accessibility on real Macs.
+    // Never activate NSApp or make/order a different window here.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard let window = window, !window.isKeyWindow else { return }
+        window.becomeKey()
+    }
     func display(_ state: Bool?, enabled: Bool, checking: Bool = false) {
         label.stringValue = state == nil ? title + " · " + L(checking ? "Checking…" : "Unknown") : title
         label.textColor = enabled ? .labelColor : .secondaryLabelColor
         control.isHidden = state == nil
         control.state = state == true ? .on : .off
         control.isEnabled = enabled && state != nil
-        indicator.isHidden = state != true
-        indicator.contentTintColor = enabled ? .controlAccentColor : .secondaryLabelColor
     }
 }
 

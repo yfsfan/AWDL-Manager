@@ -4,7 +4,7 @@
 - Replace the menu-bar mode display checkbox with a native switch and combine the two login commands into Start Menu at Login.
 - Read the actual user launchd override at startup and menu opening; verify changes before displaying the new state. Unknown or unrecognized states cannot be toggled.
 - Use ordinary checked menu items with VoiceOver or Switch Control; retain native NSMenu, the macOS 13+ target, existing user defaults and existing daemon. No custom glass or animation, added polling timer or resident process.
-- Refine the native switches with compact system sizing and a system-accent ON checkmark to distinguish states even when AppKit renders the switch gray in a menu window.
+- Refine switch sizing using native small controls. Experimentally test menu key appearance for native accent tint without an extra checkmark; this directly invokes an AppKit callback against Apple's guidance and is not release-ready pending review.
 - Add login override parser tests and package checksum verification to CI. Real-machine switch interaction and login behavior remain unverified.
 
 ## 0.3.2 — public preview
