@@ -1,8 +1,6 @@
 "Automatic" = "自动模式";
 "Block AWDL" = "阻止 AWDL";
 "Allow AWDL" = "允许 AWDL";
-"Enable Menu at Login" = "开启菜单栏登录自启";
-"Disable Menu at Login" = "关闭菜单栏登录自启";
 "Open Project" = "打开项目主页";
 
 "AWDL Manager" = "AWDL 管理器";
@@ -13,8 +11,6 @@
 "Service: Running" = "后台服务：运行中";
 "Service: Unavailable" = "后台服务：不可用";
 "Mode not changed" = "模式未更改";
-"Login startup enabled" = "登录自启动已开启";
-"Login startup disabled" = "登录自启动已关闭";
 "Applies on next login. The system service is unchanged." = "下次登录时生效，系统后台服务不受影响。";
 "Login setting not changed" = "登录设置未更改";
 "Check your macOS login items settings." = "请检查 macOS 登录项设置。";
@@ -49,3 +45,4 @@
 "AWDL Manager will keep running. Open it from Applications to show the icon again." = "AWDL Manager 将继续在后台运行。再次从“应用程序”打开即可恢复图标。";
 "Hide" = "隐藏";
 "Cancel" = "取消";
+"Start Menu at Login" = "登录时启动菜单";

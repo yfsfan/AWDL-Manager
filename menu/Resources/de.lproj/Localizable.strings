@@ -1,8 +1,6 @@
 "Automatic" = "Automatisch";
 "Block AWDL" = "AWDL blockieren";
 "Allow AWDL" = "AWDL erlauben";
-"Enable Menu at Login" = "Menü bei Anmeldung starten";
-"Disable Menu at Login" = "Menüstart deaktivieren";
 "Open Project" = "Projekt öffnen";
 
 "AWDL Manager" = "AWDL Manager";
@@ -13,8 +11,6 @@
 "Service: Running" = "Dienst: Aktiv";
 "Service: Unavailable" = "Dienst: Nicht verfügbar";
 "Mode not changed" = "Modus nicht geändert";
-"Login startup enabled" = "Anmeldestart aktiviert";
-"Login startup disabled" = "Anmeldestart deaktiviert";
 "Applies on next login. The system service is unchanged." = "Gilt ab der nächsten Anmeldung. Der Systemdienst bleibt unverändert.";
 "Login setting not changed" = "Anmeldeeinstellung nicht geändert";
 "Check your macOS login items settings." = "macOS-Anmeldeobjekte prüfen.";
@@ -49,3 +45,4 @@
 "AWDL Manager will keep running. Open it from Applications to show the icon again." = "AWDL Manager läuft weiter. Öffnen Sie die App erneut aus dem Programme-Ordner, um das Symbol wieder anzuzeigen.";
 "Hide" = "Ausblenden";
 "Cancel" = "Abbrechen";
+"Start Menu at Login" = "Menü bei Anmeldung starten";
