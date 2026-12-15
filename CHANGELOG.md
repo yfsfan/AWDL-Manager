@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 — development preview
+- Replace the menu-bar mode display checkbox with a native switch and combine the two login commands into Start Menu at Login.
+- Read the actual user launchd override at startup and menu opening; verify changes before displaying the new state. Unknown or unrecognized states cannot be toggled.
+- Use ordinary checked menu items with VoiceOver or Switch Control; retain native NSMenu, the macOS 13+ target, existing user defaults and existing daemon. No custom glass or animation, added polling timer or resident process.
+- Add login override parser tests and package checksum verification to CI. Real-machine switch interaction and login behavior remain unverified.
+
 ## 0.3.2 — public preview
 - Add Hide Menu Bar Icon: keep the existing daemon and saved mode running without a menu bar icon. Open AWDL Manager from Applications or Spotlight to reveal it again.
 - Persist the per-user visibility preference for login-agent starts and upgrades; stop the existing menu refresh timer while hidden and resume it on reveal.
