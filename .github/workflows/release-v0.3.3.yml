@@ -1,0 +1,67 @@
+name: Publish v0.3.3 public preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v0.3.3.yml']
+permissions:
+  contents: read
+concurrency:
+  group: release-v0.3.3
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Merge AWDL Manager v0.3.3 public preview'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      SOURCE_SHA: '3a344b4a7e8be637ec31067e3ed8df4bbee22a6f'
+      SOURCE_RUN: '49518837198'
+      SOURCE_ARTIFACT: '16869285403'
+      ARTIFACT_NAME: 'AWDL-Manager-0.3.3-preview-macOS'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify accepted CI run and artifact
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .head_branch == "v0.3.3-preview" and .event == "push" and .path == ".github/workflows/ci.yml" and .status == "completed" and .conclusion == "success"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts" | jq -e --arg id "$SOURCE_ARTIFACT" --arg name "$ARTIFACT_NAME" --arg sha "$SOURCE_SHA" --arg run "$SOURCE_RUN" '[.artifacts[] | select((.id|tostring) == $id and .name == $name and .expired == false and .workflow_run.head_sha == $sha and (.workflow_run.id|tostring) == $run)] | length == 1'
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release source matches tested build
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$SOURCE_SHA" HEAD
+          git diff --exit-code "$SOURCE_SHA" HEAD -- src menu packaging tests Makefile awdlctl install.sh uninstall.sh .github/workflows/ci.yml
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: dist
+      - name: Verify and publish original tested assets
+        run: |
+          set -euo pipefail
+          cd dist
+          test -f AWDL-Manager-0.3.3-preview.pkg
+          test -f AWDL-Manager-Uninstall-0.3.3-preview.pkg
+          test -f SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 2
+          sha256sum -c SHA256SUMS.txt
+          if gh release view v0.3.3 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing overwrite.' >&2
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin refs/tags/v0.3.3 >/dev/null; then
+            echo 'Tag already exists; refusing overwrite.' >&2
+            exit 1
+          else
+            rc=$?
+            test "$rc" -eq 2
+          fi
+          gh release create v0.3.3 AWDL-Manager-0.3.3-preview.pkg AWDL-Manager-Uninstall-0.3.3-preview.pkg SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AWDL Manager v0.3.3 (Public Preview)" --latest --notes-file ../docs/RELEASE-v0.3.3.md

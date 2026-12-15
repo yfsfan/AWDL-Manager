@@ -174,6 +174,9 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var lastStripAWDL: Bool?
     private var stripAWDLInitialized = false
     private let detailItem = NSMenuItem(title: L("Show Mode in Menu Bar"), action: #selector(toggleDetail), keyEquivalent: "")
+    private let loginItem = NSMenuItem(title: L("Start Menu at Login"), action: #selector(toggleLogin), keyEquivalent: "")
+    private var loginState: Bool?
+    private var loginChecking = false
     private let hideItem = NSMenuItem(title: L("Hide Menu Bar Icon"), action: #selector(hideMenuBarIcon), keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -207,13 +210,24 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         detailItem.target = self
         menu.addItem(detailItem)
+        loginItem.target = self
+        loginItem.toolTip = L("Applies on next login. The system service is unchanged.")
+        menu.addItem(loginItem)
         hideItem.target = self
         menu.addItem(hideItem)
-        add(L("Enable Menu at Login"), #selector(enableLogin))
-        add(L("Disable Menu at Login"), #selector(disableLogin))
+        updateLoginDisplay()
         menu.addItem(.separator())
-        add(L("Copy Diagnostics"), #selector(copyDiagnostics))
-        add(L("Open Project"), #selector(openProject))
+        // Adjacent native alternate items share an empty key equivalent.
+        // AppKit reveals the diagnostic action while Option is held.
+        let project = NSMenuItem(title: L("Open Project"), action: #selector(openProject), keyEquivalent: "")
+        project.target = self
+        project.keyEquivalentModifierMask = []
+        menu.addItem(project)
+        let diagnostics = NSMenuItem(title: L("Copy Diagnostics"), action: #selector(copyDiagnostics), keyEquivalent: "")
+        diagnostics.target = self
+        diagnostics.keyEquivalentModifierMask = [.option]
+        diagnostics.isAlternate = true
+        menu.addItem(diagnostics)
         startItem.target = self
         startItem.isHidden = true
         menu.addItem(startItem)
@@ -228,7 +242,10 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // A fresh manual launch must always offer a way back to the menu.
         if !isLoginAgent { UserDefaults.standard.set(false, forKey: hiddenPreference) }
         item.isVisible = !UserDefaults.standard.bool(forKey: hiddenPreference)
-        if item.isVisible { startRefreshTimer() }
+        if item.isVisible {
+            startRefreshTimer()
+            readLoginState()
+        }
         checkStartupService()
     }
     private func startRefreshTimer() {
@@ -305,6 +322,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     func menuWillOpen(_ menu: NSMenu) {
         refresh()
+        readLoginState()
         strip.setNetwork(kind: "unknown", iface: "")
         run(helper, networkArguments()) { [weak self] code, output in
             let fields = output.split(whereSeparator: { $0.isWhitespace })
@@ -332,15 +350,60 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if code != 0 { self.alert(L("Mode not changed"), L("Only the active administrator can change modes. Check the service, or use the sudo CLI.")) }
         }
     }
-    @objc private func enableLogin() { login(true) }
-    @objc private func disableLogin() { login(false) }
-    private func login(_ enabled: Bool) {
+    private func updateLoginDisplay() {
+        let enabled = loginState != nil && !loginChecking
+        loginItem.state = loginState.map { $0 ? NSControl.StateValue.on : .off } ?? .mixed
+        loginItem.isEnabled = enabled
+        loginItem.title = loginState == nil ? L("Start Menu at Login") + " · " + L(loginChecking ? "Checking…" : "Unknown") : L("Start Menu at Login")
+    }
+    private func queryLogin(_ completion: @escaping (Bool?) -> Void) {
+        run("/bin/launchctl", ["print-disabled", "gui/\(getuid())"]) { code, output in
+            // If the installed definition is missing or no longer has its
+            // expected defaults, do not infer an enabled login setting.
+            let url = URL(fileURLWithPath: "/Library/LaunchAgents/\(agent).plist")
+            let data = try? Data(contentsOf: url)
+            let plist = data.flatMap { (try? PropertyListSerialization.propertyList(from: $0, options: [], format: nil)) as? [String: Any] }
+            guard code == 0, let plist = plist,
+                  plist["Label"] as? String == agent,
+                  plist["RunAtLoad"] as? Bool == true,
+                  (plist["Disabled"] as? Bool ?? false) == false else {
+                completion(nil); return
+            }
+            completion(menuLoginOverride(output, label: agent))
+        }
+    }
+    private func readLoginState() {
+        guard !loginChecking else { return }
+        loginChecking = true
+        updateLoginDisplay()
+        queryLogin { [weak self] value in
+            guard let self = self else { return }
+            self.loginState = value
+            self.loginChecking = false
+            self.updateLoginDisplay()
+        }
+    }
+    @objc private func toggleLogin() {
+        guard !loginChecking, let previous = loginState else {
+            updateLoginDisplay()
+            return
+        }
+        let desired = !previous
+        loginChecking = true
+        // Keep the confirmed state until launchctl has been read back.
+        updateLoginDisplay()
         let target = "gui/\(getuid())/\(agent)"
-        run("/bin/launchctl", [enabled ? "enable" : "disable", target]) { [weak self] code, _ in
-            if code == 0 {
-                self?.alert(enabled ? L("Login startup enabled") : L("Login startup disabled"), L("Applies on next login. The system service is unchanged."))
-            } else {
-                self?.alert(L("Login setting not changed"), L("Check your macOS login items settings."))
+        run("/bin/launchctl", [desired ? "enable" : "disable", target]) { [weak self] code, _ in
+            guard let self = self else { return }
+            self.queryLogin { [weak self] actual in
+                guard let self = self else { return }
+                self.loginState = actual
+                self.loginChecking = false
+                self.updateLoginDisplay()
+                if code != 0 || actual != desired {
+                    self.menu.cancelTracking()
+                    self.alert(L("Login setting not changed"), L("Check your macOS login items settings."))
+                }
             }
         }
     }
@@ -395,8 +458,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self.run("/bin/launchctl", ["print-disabled", "gui/\(getuid())"]) { [weak self] loginCode, loginOutput in
                     guard let self = self else { return }
                     self.copyingDiagnostics = false
-                    let line = loginOutput.components(separatedBy: .newlines).first { $0.contains("\"\(agent)\"") }
-                    let loginState = loginCode != 0 ? "Unknown" : (line?.contains("disabled") == true || line?.contains("true") == true ? "Disabled" : "Not explicitly disabled")
+                    let preference = loginCode == 0 ? menuLoginOverride(loginOutput, label: agent) : nil
+                    let loginState = preference == true ? "Not explicitly disabled" : (preference == false ? "Disabled" : "Unknown")
                     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
                     let os = ProcessInfo.processInfo.operatingSystemVersion
                     #if arch(arm64)

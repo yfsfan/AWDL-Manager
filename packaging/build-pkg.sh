@@ -14,7 +14,7 @@ mkdir -p "$helper" "$root/Library/LaunchDaemons" "$root/Library/LaunchAgents" "$
 sdk=$(/usr/bin/xcrun --sdk macosx --show-sdk-path)
 for arch in arm64 x86_64; do
   /usr/bin/xcrun --sdk macosx clang -arch "$arch" -mmacosx-version-min=13.0 -O2 -Wall -Wextra -Wpedantic -Werror -std=c11 -D_DARWIN_C_SOURCE src/main.c -framework CoreFoundation -framework SystemConfiguration -o "$work/daemon-$arch"
-  /usr/bin/xcrun --sdk macosx swiftc -O -swift-version 5 -sdk "$sdk" -target "$arch-apple-macos13.0" menu/main.swift -o "$work/menu-$arch"
+  /usr/bin/xcrun --sdk macosx swiftc -O -swift-version 5 -sdk "$sdk" -target "$arch-apple-macos13.0" menu/LoginPreference.swift menu/main.swift -o "$work/menu-$arch"
 done
 /usr/bin/lipo -create "$work/daemon-arm64" "$work/daemon-x86_64" -output "$helper/awdl-manager"
 /usr/bin/lipo -create "$work/menu-arm64" "$work/menu-x86_64" -output "$app/Contents/MacOS/AWDLManager"
@@ -47,11 +47,11 @@ cat > "$work/components.plist" <<'EOF'
 <key>BundleOverwriteAction</key><string>upgrade</string>
 </dict></array></plist>
 EOF
-/usr/bin/pkgbuild --root "$root" --component-plist "$work/components.plist" --scripts packaging/scripts --identifier io.github.awdlmanager.pkg --version 0.3.2 --install-location / --ownership recommended build/dist/AWDL-Manager-0.3.2-preview.pkg
+/usr/bin/pkgbuild --root "$root" --component-plist "$work/components.plist" --scripts packaging/scripts --identifier io.github.awdlmanager.pkg --version 0.3.3 --install-location / --ownership recommended build/dist/AWDL-Manager-0.3.3-preview.pkg
 /usr/bin/install -m 755 uninstall.sh "$work/uninstall/postinstall"
-/usr/bin/pkgbuild --nopayload --scripts "$work/uninstall" --identifier io.github.awdlmanager.uninstall --version 0.3.2 build/dist/AWDL-Manager-Uninstall-0.3.2-preview.pkg
+/usr/bin/pkgbuild --nopayload --scripts "$work/uninstall" --identifier io.github.awdlmanager.uninstall --version 0.3.3 build/dist/AWDL-Manager-Uninstall-0.3.3-preview.pkg
 # Verify package structure without installing either package.
-/usr/sbin/pkgutil --expand build/dist/AWDL-Manager-0.3.2-preview.pkg "$work/expanded"
-/usr/sbin/pkgutil --expand build/dist/AWDL-Manager-Uninstall-0.3.2-preview.pkg "$work/expanded-uninstall"
+/usr/sbin/pkgutil --expand build/dist/AWDL-Manager-0.3.3-preview.pkg "$work/expanded"
+/usr/sbin/pkgutil --expand build/dist/AWDL-Manager-Uninstall-0.3.3-preview.pkg "$work/expanded-uninstall"
 (cd build/dist && /usr/bin/shasum -a 256 ./*.pkg > SHA256SUMS.txt)
 printf 'Unsigned preview packages: %s/build/dist\n' "$PWD"
