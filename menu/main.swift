@@ -164,22 +164,45 @@ private final class StatusStrip: NSView {
 private final class SwitchRow: NSView {
     private let label: NSTextField
     let control = NSSwitch()
+    private let indicator = NSImageView()
     private let title: String
     init(_ title: String, width: CGFloat) {
         self.title = title
         label = NSTextField(labelWithString: title)
-        super.init(frame: NSRect(x: 0, y: 0, width: width, height: 26))
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: 24))
         autoresizingMask = [.width]
+
+        // Use the system's compact control size and natural dimensions,
+        // rather than squeezing a regular switch into a fixed rectangle.
+        control.controlSize = .small
+        control.sizeToFit()
+        let natural = control.intrinsicContentSize
+        let w = natural.width > 0 ? natural.width : 32
+        let h = natural.height > 0 ? natural.height : 18
+        let x = width - 20 - w
+        control.frame = NSRect(x: x, y: (24 - h) / 2, width: w, height: h)
+        control.autoresizingMask = [.minXMargin]
+        control.setAccessibilityLabel(title)
+        control.isContinuous = false
+
         label.font = NSFont.menuFont(ofSize: 0)
-        label.frame = NSRect(x: 24, y: 4, width: width - 88, height: 18)
+        label.frame = NSRect(x: 30, y: 3, width: max(0, x - 40), height: 18)
         label.autoresizingMask = [.width]
         label.lineBreakMode = .byTruncatingTail
         label.setAccessibilityElement(false)
         addSubview(label)
-        control.controlSize = .regular
-        control.frame = NSRect(x: width - 52, y: 2, width: 38, height: 22)
-        control.autoresizingMask = [.minXMargin]
-        control.setAccessibilityLabel(title)
+
+        // NSMenu can host a non-key window, where AppKit draws even an ON
+        // switch in gray. Use an independent system-accent checkmark rather
+        // than activating the app, modifying menu windows or private APIs.
+        indicator.frame = NSRect(x: 11, y: 6, width: 12, height: 12)
+        indicator.image = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)?
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 10, weight: .semibold))
+        indicator.imageScaling = .scaleProportionallyDown
+        indicator.contentTintColor = .controlAccentColor
+        indicator.setAccessibilityElement(false)
+        indicator.isHidden = true
+        addSubview(indicator)
         addSubview(control)
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
@@ -189,6 +212,8 @@ private final class SwitchRow: NSView {
         control.isHidden = state == nil
         control.state = state == true ? .on : .off
         control.isEnabled = enabled && state != nil
+        indicator.isHidden = state != true
+        indicator.contentTintColor = enabled ? .controlAccentColor : .secondaryLabelColor
     }
 }
 
@@ -211,7 +236,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var settingsWidth: CGFloat = {
         let font = NSFont.menuFont(ofSize: 0)
         let labels = [L("Show Mode in Menu Bar"), L("Start Menu at Login") + " · " + L("Checking…"), L("Start Menu at Login") + " · " + L("Unknown")]
-        return max(316, ceil(labels.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0) + 92)
+        return max(316, ceil(labels.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0) + 112)
     }()
     private lazy var detailRow = SwitchRow(L("Show Mode in Menu Bar"), width: settingsWidth)
     private lazy var loginRow = SwitchRow(L("Start Menu at Login"), width: settingsWidth)
