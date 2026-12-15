@@ -30,6 +30,8 @@ v0.3.2 已在一台 Apple Silicon Mac 上完成初步安裝及圖示隱藏實測
 從 [Releases](https://github.com/yfsfan/AWDL-Manager/releases)或 [CI](https://github.com/yfsfan/AWDL-Manager/actions) 下載安裝、移除包與 SHA256SUMS.txt，以 `shasum -a 256 -c SHA256SUMS.txt` 驗證完整性（非身分證明）。執行 `AWDL-Manager-0.3.3-preview.pkg` 並授權。新安裝預設 Automatic；正常 v0.2/v0.3 自動辨識 PKG 可覆蓋升級，嘗試自動退出及恢復當前選單，保留模式與登入設定。其他使用者須先退出選單；CLI、自訂、殘缺或停用服務的安裝不支援直接升級。先備份；若選單未顯示，從 Applications 開啟。
 
 ## 使用、建置與移除
+開啟選單並按住 Option（⌥）鍵，Open Project 即替換為 Copy Diagnostics。
+
 Copy Diagnostics 按需複製版本、系統、介面、模式、AWDL 及服務狀態，不含原始日誌、使用者名稱或 IP。退出 AWDL Manager 會停止背景服務並嘗試恢復 AWDL。
 
 安裝 Xcode Command Line Tools 後以一般使用者執行 `make test`、`make pkg`，輸出至 build/dist/。僅安裝背景服務可先執行 `make` 再執行 `sudo /bin/bash install.sh`。命令列與升級復原請參閱[完整說明](../README.md)。

@@ -30,6 +30,8 @@ Buildziel macOS 13+, bisher nur auf einem Apple-Silicon-Mac praktisch getestet. 
 PKGs und SHA256SUMS.txt aus [Releases](https://github.com/yfsfan/AWDL-Manager/releases) oder [CI](https://github.com/yfsfan/AWDL-Manager/actions) beziehen. `shasum -a 256 -c SHA256SUMS.txt` prüft Integrität, nicht Identität. `AWDL-Manager-0.3.3-preview.pkg` öffnen und authentifizieren. Neuinstallation startet in Automatic. Intakte v0.2/v0.3-PKG-Installationen mit automatischer Erkennung können überschrieben werden; Menü wird nach Möglichkeit beendet und neu gestartet, Modus und Anmeldeeinstellungen bleiben erhalten. Andere Benutzermenüs vorher beenden. CLI-, angepasste, unvollständige oder deaktivierte Installationen sind ausgeschlossen. Vorher sichern; falls nötig App aus Applications öffnen.
 
 ## Bedienung, Build und Deinstallation
+Öffnen Sie das Menü und halten Sie die Optionstaste (⌥) gedrückt, um Open Project durch Copy Diagnostics zu ersetzen.
+
 Copy Diagnostics kopiert Statusdaten auf Anfrage ohne Rohlogs, Benutzernamen oder IPs. AWDL Manager beenden stoppt den Daemon und versucht AWDL wiederherzustellen.
 Mit Xcode Command Line Tools als normaler Benutzer `make test` und `make pkg` ausführen (build/dist/). CLI, eigene Routen und Wiederherstellung: [ausführliche Anleitung](../README.md).
 Alle Menüs beenden und `AWDL-Manager-Uninstall-0.3.3-preview.pkg` öffnen (Install führt die Deinstallation aus) oder `sudo /bin/bash uninstall.sh` aus geprüftem Quellcode ausführen. Entfernt bekannte Dateien und Dienste und versucht AWDL zu aktivieren; persönliche Einstellungen werden nicht vollständig entfernt.

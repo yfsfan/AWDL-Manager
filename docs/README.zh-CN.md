@@ -32,6 +32,8 @@ v0.3.2 已在一台 Apple Silicon Mac 上完成初步安装及图标隐藏实测
 双击 `AWDL-Manager-0.3.3-preview.pkg` 并授权。新安装默认 Automatic。健康的 v0.2/v0.3 自动识别 PKG 可覆盖升级，尝试自动退出并恢复当前用户菜单，保留模式和登录设置。其他用户运行菜单时请先退出对应会话；CLI、自定义、残缺或停用服务的安装不支持直接覆盖。升级前备份。若菜单未出现，可从 Applications 打开。
 
 ## 使用与诊断
+打开菜单并按住 Option（⌥）键，Open Project 即替换为 Copy Diagnostics。
+
 菜单可切换模式、显示模式文字、控制登录启动、复制诊断、退出 AWDL Manager（停止后台服务并尝试恢复 AWDL）。Copy Diagnostics 仅按需复制版本、系统、接口、模式、AWDL 及服务状态等信息，不包含原始日志、用户名或 IP 地址。
 
 

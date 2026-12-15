@@ -30,6 +30,8 @@ Objetivo de compilación macOS 13+, probado inicialmente en un único Mac Apple 
 Descargar PKG y SHA256SUMS.txt de [Releases](https://github.com/yfsfan/AWDL-Manager/releases) o [CI](https://github.com/yfsfan/AWDL-Manager/actions). `shasum -a 256 -c SHA256SUMS.txt` comprueba integridad, no identidad. Abrir `AWDL-Manager-0.3.3-preview.pkg` y autenticar. Instalación nueva en Automatic. Las instalaciones PKG v0.2/v0.3 sanas con detección automática permiten actualizar encima: intenta cerrar y reabrir el menú, conservando modo y ajustes de inicio de sesión. Cerrar menús de otros usuarios; instalaciones CLI, personalizadas, incompletas o desactivadas quedan excluidas. Hacer copia previa; abrir la app en Applications si no aparece.
 
 ## Uso, compilación y desinstalación
+Abre el menú y mantén pulsada la tecla Opción (⌥) para sustituir Open Project por Copy Diagnostics.
+
 Copy Diagnostics copia estados a petición sin registros brutos, nombres de usuario ni IP. Salir de AWDL Manager detiene el demonio e intenta restaurar AWDL.
 Con Xcode Command Line Tools ejecutar `make test` y `make pkg` sin privilegios (build/dist/). CLI, rutas personalizadas y recuperación: [guía completa](../README.md).
 Cerrar todos los menús y abrir `AWDL-Manager-Uninstall-0.3.3-preview.pkg` (Install ejecuta la desinstalación), o ejecutar `sudo /bin/bash uninstall.sh` desde código revisado. Elimina servicios y archivos conocidos e intenta restaurar AWDL; no garantiza eliminar todas las preferencias personales.

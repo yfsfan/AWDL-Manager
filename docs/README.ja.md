@@ -30,6 +30,8 @@ v0.3.2 は Apple Silicon Mac 1 台でインストールとアイコン非表示�
 [Releases](https://github.com/yfsfan/AWDL-Manager/releases)または [CI](https://github.com/yfsfan/AWDL-Manager/actions) から PKG と SHA256SUMS.txt を取得し、`shasum -a 256 -c SHA256SUMS.txt` で完全性を確認します（発行者の認証ではありません）。`AWDL-Manager-0.3.3-preview.pkg` を開いて認証。新規は Automatic。正常な v0.2/v0.3 自動検出 PKG は上書き更新可能で、現ユーザーのメニューを停止・再起動し、モードとログイン設定を保持します。他のユーザーのメニューは終了してください。CLI・カスタム・不完全・停止設定のインストールは対象外。事前にバックアップし、メニューが現れなければ Applications から起動します。
 
 ## 利用・ビルド・削除
+メニューを開き Option（⌥）キーを押すと、Open Project が Copy Diagnostics に切り替わります。
+
 Copy Diagnostics は必要時に状態情報をコピーし、生ログ、ユーザー名、IP は含めません。AWDL Manager の終了時はデーモンを停止し、AWDL の復元を試みます。
 Xcode Command Line Tools を用意し一般ユーザーで `make test`、`make pkg`（build/dist/）。CLI のみの導入、操作、復旧は[詳細](../README.md)を参照。
 メニューをすべて終了し `AWDL-Manager-Uninstall-0.3.3-preview.pkg`（Install ボタンで削除）または確認済みソースの `sudo /bin/bash uninstall.sh` を実行。既知のファイルとサービスを削除し AWDL の復元を試みます。個人設定の完全削除は保証しません。
