@@ -1,16 +1,16 @@
 # AWDL Manager pour macOS
 
-**v0.3.3 — aperçu de développement.** Gère AWDL selon la route réseau réelle pour réduire les variations de latence Wi-Fi.
+**v0.3.3 — aperçu public.** Gère AWDL selon la route réseau réelle pour réduire les variations de latence Wi-Fi.
 
 [English](../README.md) · [Téléchargement](https://github.com/yfsfan/AWDL-Manager/releases) · [Sécurité](../SECURITY.md) · [Tests](TESTING.md)
 
 <p align="center">
-  <img src="awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 en fonctionnement : Ethernet, AWDL activé, service actif" width="320">
+  <img src="awdl-manager-v0.3.3.webp" alt="AWDL Manager v0.3.3 en fonctionnement : Ethernet, AWDL activé, service actif" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.2 en fonctionnement : Ethernet, AWDL activé, service actif</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.3 en fonctionnement : Ethernet, AWDL activé, service actif</sub></p>
 
-v0.3.2 a fait l’objet d’un premier essai d’installation et de masquage de l’icône sur un Mac Apple Silicon. Voir le [journal de tests](TESTING.md) pour les vérifications restantes.
+v0.3.3 a fait l’objet d’un premier essai d’installation et de menu sur un Mac Apple Silicon. Voir le [journal de tests](TESTING.md) pour les vérifications restantes.
 
 ## Fonctions
 - Automatic : inhibe AWDL sur Wi-Fi, l'autorise sur Ethernet et tente de le rétablir une fois au changement ; route inconnue inchangée. Block désactive les réactivations ; Allow autorise sans forcer en permanence.
@@ -22,7 +22,7 @@ v0.3.2 a fait l’objet d’un premier essai d’installation et de masquage de 
 
 **Masquer l’icône de la barre des menus** ne modifie ni le service, ni le mode, ni le démarrage à la connexion, sans autorisation administrateur. Le réglage est conservé au démarrage de session et lors des mises à jour ; l’actualisation de l’affichage est suspendue. Rouvrez AWDL Manager depuis Applications ou Spotlight pour réafficher l’icône. Pour arrêter le service, quittez AWDL Manager.
 
-**Show Mode in Menu Bar** et **Start Menu at Login** sont des éléments de menu natifs cochables. Une coche indique l’activation ; sélectionner l’élément change son état. Le second lit et vérifie le réglage launchd de connexion de l’utilisateur, sans contrôler le service système. En cas d’état inconnu, il est indisponible. Aucun sondage périodique supplémentaire ; les réglages sont conservés. La capture montre v0.3.2 ; obtenir v0.3.3 via CI avant publication.
+**Show Mode in Menu Bar** et **Start Menu at Login** sont des éléments de menu natifs cochables. Une coche indique l’activation ; sélectionner l’élément change son état. Le second lit et vérifie le réglage launchd de connexion de l’utilisateur, sans contrôler le service système. En cas d’état inconnu, il est indisponible. Aucun sondage périodique supplémentaire ; les réglages sont conservés.
 
 ## Installation et mise à jour
 Cible de compilation macOS 13+, essais physiques sur un seul Mac Apple Silicon. Pas de signature Developer ID ni de notarisation. Vérifier le code source, ne pas désactiver Gatekeeper ou SIP.

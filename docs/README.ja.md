@@ -1,16 +1,16 @@
 # AWDL Manager for macOS
 
-**v0.3.3 開発プレビュー** — 実際のネットワーク経路に基づき AWDL を管理し、Wi-Fi の遅延変動を軽減するツールです。
+**v0.3.3 公開プレビュー** — 実際のネットワーク経路に基づき AWDL を管理し、Wi-Fi の遅延変動を軽減するツールです。
 
 [English](../README.md) · [ダウンロード](https://github.com/yfsfan/AWDL-Manager/releases) · [セキュリティ](../SECURITY.md) · [テスト](TESTING.md)
 
 <p align="center">
-  <img src="awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 実機画面：有線接続、AWDL 有効、サービス稼働中" width="320">
+  <img src="awdl-manager-v0.3.3.webp" alt="AWDL Manager v0.3.3 実機画面：有線接続、AWDL 有効、サービス稼働中" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.2 実機画面：有線接続、AWDL 有効、サービス稼働中</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.3 実機画面：有線接続、AWDL 有効、サービス稼働中</sub></p>
 
-v0.3.2 は Apple Silicon Mac 1 台でインストールとアイコン非表示の初期実機確認を完了しました。残りの確認項目は[テスト記録](TESTING.md)を参照してください。
+v0.3.3 は Apple Silicon Mac 1 台でインストールとメニューの初期実機確認を完了しました。残りの確認項目は[テスト記録](TESTING.md)を参照してください。
 
 ## 機能
 - Automatic：Wi-Fi で AWDL を抑制し、有線では許可して切替時に一度復元を試みます。不明な経路は変更しません。Block は再有効化を検出して無効化、Allow は継続的に強制せず許可します。
@@ -22,7 +22,7 @@ v0.3.2 は Apple Silicon Mac 1 台でインストールとアイコン非表示�
 
 **メニューバーアイコンを非表示** にしてもサービス、モード、ログイン設定は変わらず、管理者認証は不要です。非表示の設定はログイン起動や上書き更新時に保持され、非表示中は表示の更新を停止します。「アプリケーション」または Spotlight から AWDL Manager を開くと再表示します。サービスを停止するには AWDL Manager を終了してください。
 
-**Show Mode in Menu Bar** と **Start Menu at Login** は標準のチェック付きメニュー項目です。チェックは有効を示し、選択で切り替えます。後者はユーザーの launchd ログイン設定を読み取り、変更後に再確認します。システムサービスには影響せず、不明な状態では操作できません。追加のポーリングはなく、設定を保持します。画像は v0.3.2 のものです。v0.3.3 公開前は CI から入手してください。
+**Show Mode in Menu Bar** と **Start Menu at Login** は標準のチェック付きメニュー項目です。チェックは有効を示し、選択で切り替えます。後者はユーザーの launchd ログイン設定を読み取り、変更後に再確認します。システムサービスには影響せず、不明な状態では操作できません。追加のポーリングはなく、設定を保持します。
 
 ## インストール・更新
 ビルド対象 macOS 13 以降。実機確認は Apple Silicon Mac 1台のみ。Developer ID 署名・公証なし。ソースを確認し、Gatekeeper や SIP を無効化しないでください。

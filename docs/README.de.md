@@ -1,16 +1,16 @@
 # AWDL Manager für macOS
 
-**v0.3.3 – Entwicklungsvorschau.** Verwaltet AWDL anhand der tatsächlichen Netzwerkroute, um WLAN-Latenzschwankungen zu verringern.
+**v0.3.3 – öffentliche Vorschau.** Verwaltet AWDL anhand der tatsächlichen Netzwerkroute, um WLAN-Latenzschwankungen zu verringern.
 
 [English](../README.md) · [Download](https://github.com/yfsfan/AWDL-Manager/releases) · [Sicherheit](../SECURITY.md) · [Tests](TESTING.md)
 
 <p align="center">
-  <img src="awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 in Betrieb: Ethernet, AWDL aktiv, Dienst läuft" width="320">
+  <img src="awdl-manager-v0.3.3.webp" alt="AWDL Manager v0.3.3 in Betrieb: Ethernet, AWDL aktiv, Dienst läuft" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.2 in Betrieb: Ethernet, AWDL aktiv, Dienst läuft</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.3 in Betrieb: Ethernet, AWDL aktiv, Dienst läuft</sub></p>
 
-v0.3.2 wurde auf einem Apple Silicon Mac erfolgreich installiert; das Ausblenden des Symbols wurde zunächst erprobt. Weitere Prüfungen siehe [Testprotokoll](TESTING.md).
+v0.3.3 wurde auf einem Apple Silicon Mac installiert und das Menü zunächst erprobt. Weitere Prüfungen siehe [Testprotokoll](TESTING.md).
 
 ## Funktionen
 - Automatic: AWDL bei WLAN unterdrücken, bei Ethernet erlauben und beim Wechsel einmal wiederherstellen; unbekannte Routen unverändert lassen. Block unterdrückt erneute Aktivierung; Allow erzwingt keine dauerhafte Aktivierung.
@@ -22,7 +22,7 @@ v0.3.2 wurde auf einem Apple Silicon Mac erfolgreich installiert; das Ausblenden
 
 **Menüleistensymbol ausblenden** lässt Dienst, Modus und Anmeldeeinstellung unverändert; keine Administratorautorisierung erforderlich. Die Einstellung bleibt bei Anmeldestart und Upgrade erhalten; die Anzeigeaktualisierung pausiert. Zum Wiederanzeigen AWDL Manager aus Programme oder Spotlight öffnen. Zum Stoppen des Dienstes AWDL Manager beenden.
 
-**Show Mode in Menu Bar** und **Start Menu at Login** sind native Menüeinträge mit Häkchen. Ein Häkchen bedeutet aktiviert; durch Auswahl wird die Einstellung umgeschaltet. Letzterer liest und prüft die launchd-Anmeldeeinstellung des Benutzers, nicht den Systemdienst. Bei unbekanntem Zustand ist er nicht bedienbar. Keine zusätzliche periodische Abfrage; Einstellungen bleiben erhalten. Das Bild zeigt v0.3.2; v0.3.3 bis zur Veröffentlichung aus CI beziehen.
+**Show Mode in Menu Bar** und **Start Menu at Login** sind native Menüeinträge mit Häkchen. Ein Häkchen bedeutet aktiviert; durch Auswahl wird die Einstellung umgeschaltet. Letzterer liest und prüft die launchd-Anmeldeeinstellung des Benutzers, nicht den Systemdienst. Bei unbekanntem Zustand ist er nicht bedienbar. Keine zusätzliche periodische Abfrage; Einstellungen bleiben erhalten.
 
 ## Installation und Upgrade
 Buildziel macOS 13+, bisher nur auf einem Apple-Silicon-Mac praktisch getestet. Keine Developer-ID-Signatur oder Notarisierung. Quellcode prüfen; Gatekeeper und SIP nicht deaktivieren.

@@ -1,16 +1,16 @@
 # AWDL Manager（macOS）
 
-**v0.3.3 · 開發預覽版** — 依實際網路路由管理 AWDL，減少 Wi-Fi 延遲波動，有線連線時保留 Apple 接續互通功能。
+**v0.3.3 · 公開預覽版** — 依實際網路路由管理 AWDL，減少 Wi-Fi 延遲波動，有線連線時保留 Apple 接續互通功能。
 
 [English](../README.md) · [下載](https://github.com/yfsfan/AWDL-Manager/releases) · [安全說明](../SECURITY.md) · [測試記錄](TESTING.md)
 
 <p align="center">
-  <img src="awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 實機畫面：有線網路、AWDL 已啟用、服務執行中" width="320">
+  <img src="awdl-manager-v0.3.3.webp" alt="AWDL Manager v0.3.3 實機畫面：有線網路、AWDL 已啟用、服務執行中" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.2 實機畫面：有線網路、AWDL 已啟用、服務執行中</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.3 實機畫面：有線網路、AWDL 已啟用、服務執行中</sub></p>
 
-v0.3.2 已在一台 Apple Silicon Mac 上完成初步安裝及圖示隱藏實測，剩餘驗證見[測試記錄](TESTING.md)。
+v0.3.3 已在一台 Apple Silicon Mac 上完成初步安裝與選單實測，剩餘驗證見[測試記錄](TESTING.md)。
 
 ## 功能
 - Automatic：Wi-Fi 時抑制 AWDL，有線時允許並嘗試恢復一次，未知路由不干預。Block 在重新啟用時關閉；Allow 允許，不持續強制啟用。
@@ -22,7 +22,7 @@ v0.3.2 已在一台 Apple Silicon Mac 上完成初步安裝及圖示隱藏實測
 
 **隱藏選單列圖示** 只隱藏圖示，背景服務、管理模式與登入啟動設定不變，不需要管理員授權。偏好會隨登入啟動及覆蓋升級保留；隱藏時暫停選單狀態更新。從「應用程式」或 Spotlight 再次開啟 AWDL Manager 即可恢復圖示。若要停止服務，請選擇結束 AWDL Manager。
 
-**Show Mode in Menu Bar** 與 **Start Menu at Login** 均採用原生勾選選單，勾選表示開啟，點選可切換。登入設定讀取並複核使用者的 launchd 登入設定，不控制背景系統服務；狀態無法確認時標記為未知並暫不可操作。不新增輪詢，保留原設定。截圖仍為 v0.3.2；v0.3.3 發佈前從 CI 取得。
+**Show Mode in Menu Bar** 與 **Start Menu at Login** 均採用原生勾選選單，勾選表示開啟，點選可切換。登入設定讀取並複核使用者的 launchd 登入設定，不控制背景系統服務；狀態無法確認時標記為未知並暫不可操作。不新增輪詢，保留原設定。
 
 ## 安裝與升級
 建置目標 macOS 13+；僅一台 Apple Silicon Mac 完成初步實測。安裝包未獲 Developer ID 簽署及公證，可能出現 Gatekeeper 提示。請審查原始碼，不要停用 Gatekeeper 或 SIP。

@@ -1,16 +1,16 @@
 # macOS용 AWDL Manager
 
-**v0.3.3 개발 미리보기** — 실제 네트워크 경로에 따라 AWDL을 관리하여 Wi-Fi 지연 변동을 줄입니다.
+**v0.3.3 공개 미리보기** — 실제 네트워크 경로에 따라 AWDL을 관리하여 Wi-Fi 지연 변동을 줄입니다.
 
 [English](../README.md) · [다운로드](https://github.com/yfsfan/AWDL-Manager/releases) · [보안](../SECURITY.md) · [테스트](TESTING.md)
 
 <p align="center">
-  <img src="awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 실제 화면: 유선 연결, AWDL 활성화, 서비스 실행 중" width="320">
+  <img src="awdl-manager-v0.3.3.webp" alt="AWDL Manager v0.3.3 실제 화면: 유선 연결, AWDL 활성화, 서비스 실행 중" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.2 실제 화면: 유선 연결, AWDL 활성화, 서비스 실행 중</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.3 실제 화면: 유선 연결, AWDL 활성화, 서비스 실행 중</sub></p>
 
-v0.3.2는 Apple Silicon Mac 한 대에서 설치 및 아이콘 숨기기 초기 테스트를 완료했습니다. 나머지 검증은 [테스트 기록](TESTING.md)을 참조하세요.
+v0.3.3은 Apple Silicon Mac 한 대에서 설치 및 메뉴 초기 테스트를 완료했습니다. 나머지 검증은 [테스트 기록](TESTING.md)을 참조하세요.
 
 ## 기능
 - Automatic: Wi-Fi에서는 AWDL을 억제하고 유선에서는 허용하며 전환 시 한 번 복원을 시도합니다. 알 수 없는 경로는 변경하지 않습니다. Block은 재활성화 시 차단, Allow는 지속적으로 강제하지 않고 허용합니다.
@@ -22,7 +22,7 @@ v0.3.2는 Apple Silicon Mac 한 대에서 설치 및 아이콘 숨기기 초기 
 
 **메뉴 막대 아이콘 숨기기**는 아이콘만 숨기며 서비스, 모드, 로그인 설정을 변경하지 않습니다. 관리자 인증은 필요하지 않습니다. 로그인 실행과 업데이트 시 설정을 유지하고, 숨긴 동안 메뉴 상태 갱신을 중단합니다. 응용 프로그램 또는 Spotlight에서 AWDL Manager를 다시 열면 아이콘이 표시됩니다. 서비스를 중지하려면 AWDL Manager를 종료하세요.
 
-**Show Mode in Menu Bar** 및 **Start Menu at Login**은 네이티브 체크 메뉴 항목입니다. 체크는 활성화를 뜻하며 선택하여 전환합니다. 로그인 설정은 사용자 launchd 설정을 읽고 변경 후 재확인하며 시스템 서비스는 제어하지 않습니다. 상태를 확인할 수 없으면 조작할 수 없습니다. 추가 폴링 없이 설정을 유지합니다. 화면은 v0.3.2이며 v0.3.3 공개 전에는 CI에서 받으세요.
+**Show Mode in Menu Bar** 및 **Start Menu at Login**은 네이티브 체크 메뉴 항목입니다. 체크는 활성화를 뜻하며 선택하여 전환합니다. 로그인 설정은 사용자 launchd 설정을 읽고 변경 후 재확인하며 시스템 서비스는 제어하지 않습니다. 상태를 확인할 수 없으면 조작할 수 없습니다. 추가 폴링 없이 설정을 유지합니다.
 
 ## 설치 및 업데이트
 빌드 대상 macOS 13 이상. 실제 테스트는 Apple Silicon Mac 한 대에 한정됩니다. Developer ID 서명 및 공증 없음. 소스를 검토하고 Gatekeeper 또는 SIP를 비활성화하지 마세요.

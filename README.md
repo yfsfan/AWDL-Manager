@@ -1,16 +1,16 @@
 # AWDL Manager for macOS
 
-**v0.3.3 — development preview; limited real-machine testing, not a stable release.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
+**v0.3.3 — public preview; limited real-machine testing, not a stable release.** A lightweight, open-source tool for reducing Wi-Fi latency spikes associated with Apple Wireless Direct Link (AWDL).
 
 [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md)
 
 <p align="center">
-  <img src="docs/awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 — native menu, Ethernet, AWDL enabled, service running" width="320">
+  <img src="docs/awdl-manager-v0.3.3.webp" alt="AWDL Manager v0.3.3 — native menu, Ethernet, AWDL enabled, service running" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.2 — native menu, Ethernet, AWDL enabled, service running</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.3 — native menu, Ethernet, AWDL enabled, service running</sub></p>
 
-v0.3.2 has passed initial installation and icon-hiding testing on one Apple Silicon Mac. See [test records](docs/TESTING.md) for remaining checks.
+v0.3.3 has passed initial installation and menu testing on one Apple Silicon Mac. See [test records](docs/TESTING.md) for remaining checks.
 
 ## Features
 
@@ -27,7 +27,7 @@ AWDL is required by some AirDrop, Sidecar, peer-to-peer AirPlay and other Contin
 
 **Hide Menu Bar Icon** hides the icon without stopping AWDL Manager or changing the saved mode or login setting. The per-user preference survives login-agent starts and upgrades; while hidden, the menu's three-second refresh timer is stopped. To show the icon again, open AWDL Manager from Applications (or Spotlight). This does not restart a running daemon or request administrator privileges. Use **Quit AWDL Manager** instead to stop the service.
 
-**Show Mode in Menu Bar** and **Start Menu at Login** are independent native checked menu items. A checkmark means enabled; select the item to toggle it. The latter reads and verifies the user's launchd login override (not whether the system daemon is running). Unknown settings are labeled and temporarily unavailable rather than shown as OFF. No additional polling; existing preferences are preserved. The screenshot is still from v0.3.2; v0.3.3 is available from CI until published.
+**Show Mode in Menu Bar** and **Start Menu at Login** are independent native checked menu items. A checkmark means enabled; select the item to toggle it. The latter reads and verifies the user's launchd login override (not whether the system daemon is running). Unknown settings are labeled and temporarily unavailable rather than shown as OFF. No additional polling; existing preferences are preserved.
 
 ## Install (preview)
 
@@ -38,10 +38,10 @@ macOS 13 or later is the build target. Actual compatibility across versions and 
 3. Open the installer on the startup disk, authenticate and follow Installer. If macOS blocks the unsigned package, prefer building from reviewed source rather than weakening system security.
 4. A fresh install starts in Automatic mode; an upgrade restores the previous mode. The installer attempts to start the current console user's menu if login startup is not disabled; if launchd cannot start it, open **AWDL Manager** in Applications. Menu login startup is enabled by default unless macOS or a previous per-user setting disables it. Installing v0.3 delegates the three fixed mode changes to the active console administrator; no further password should be needed. Any local process under that user identity can request the same three modes; other users are denied. See SECURITY.md.
 
-Build from the development branch:
+Build from the corresponding release tag (once published):
 
 ```sh
-git clone --branch v0.3.3-preview https://github.com/yfsfan/AWDL-Manager.git
+git clone --branch v0.3.3 https://github.com/yfsfan/AWDL-Manager.git
 cd AWDL-Manager
 make test
 make pkg

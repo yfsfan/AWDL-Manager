@@ -1,16 +1,16 @@
 # AWDL Manager（macOS）
 
-**v0.3.3 · 开发预览版** — 根据实际网络路由管理 Apple Wireless Direct Link（AWDL），减少 Wi-Fi 延迟波动，有线连接时保留 Apple 连续互通功能。
+**v0.3.3 · 公开预览版** — 根据实际网络路由管理 Apple Wireless Direct Link（AWDL），减少 Wi-Fi 延迟波动，有线连接时保留 Apple 连续互通功能。
 
 [English](../README.md) · [下载](https://github.com/yfsfan/AWDL-Manager/releases) · [安全说明](../SECURITY.md) · [测试记录](TESTING.md)
 
 <p align="center">
-  <img src="awdl-manager-v0.3.2.webp" alt="AWDL Manager v0.3.2 实机运行截图：有线网络、AWDL 已启用、服务运行中" width="320">
+  <img src="awdl-manager-v0.3.3.webp" alt="AWDL Manager v0.3.3 实机运行截图：有线网络、AWDL 已启用、服务运行中" width="320">
 </p>
 
-<p align="center"><sub>AWDL Manager v0.3.2 实机运行截图：有线网络、AWDL 已启用、服务运行中</sub></p>
+<p align="center"><sub>AWDL Manager v0.3.3 实机运行截图：有线网络、AWDL 已启用、服务运行中</sub></p>
 
-v0.3.2 已在一台 Apple Silicon Mac 上完成初步安装及图标隐藏实测，剩余验证见[测试记录](TESTING.md)。
+v0.3.3 已在一台 Apple Silicon Mac 上完成初步安装与菜单实测，剩余验证见[测试记录](TESTING.md)。
 
 ## 功能
 - Automatic：Wi-Fi 时抑制 AWDL，有线时允许并在进入策略时尝试恢复一次；未知路由不干预。Block 在重新开启时关闭；Allow 允许，不持续强制开启。
@@ -22,7 +22,7 @@ v0.3.2 已在一台 Apple Silicon Mac 上完成初步安装及图标隐藏实测
 
 **隐藏菜单栏图标（Hide Menu Bar Icon）** 只隐藏图标，后台仍按原模式运行，不改变登录启动设置，无需管理员授权。隐藏偏好随登录启动和覆盖升级保留；隐藏期间暂停菜单状态刷新。再次从“应用程序”或 Spotlight 打开 AWDL Manager 即可恢复图标。若要停止后台服务，请使用“退出 AWDL Manager”。
 
-**Show Mode in Menu Bar（在菜单栏显示模式）**与 **Start Menu at Login（登录时启动菜单）**均采用原生勾选菜单，打勾表示开启，点击可切换。登录设置读取并复核当前用户的 launchd 登录设置，不控制后台系统服务；无法确认时标记为未知并暂不可操作。不新增轮询，保留原设置。截图仍为 v0.3.2；v0.3.3 发布前从 CI 获取。
+**Show Mode in Menu Bar（在菜单栏显示模式）**与 **Start Menu at Login（登录时启动菜单）**均采用原生勾选菜单，打勾表示开启，点击可切换。登录设置读取并复核当前用户的 launchd 登录设置，不控制后台系统服务；无法确认时标记为未知并暂不可操作。不新增轮询，保留原设置。
 
 ## 安装及升级
 构建目标 macOS 13+，仅一台 Apple Silicon Mac 完成初步实测。安装包未获 Developer ID 签名及苹果公证，可能触发 Gatekeeper 提示。请审查源码，不要关闭 Gatekeeper 或 SIP。
