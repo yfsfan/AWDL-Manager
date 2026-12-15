@@ -56,7 +56,7 @@ Remaining: active standard-user and inactive administrator authorization tests, 
 
 ## On-demand diagnostics
 
-Use Copy Diagnostics in the menu. Compare reported interface and AWDL flag with `awdlctl status` and `route -n get` for the local gateway; confirm no raw log, usernames, IP addresses or hardware identifiers appear. Check with wired and Wi-Fi connections and with the service stopped. No extra recurring collection should occur.
+For v0.3.3 and later, open the menu and hold Option (⌥) to reveal Copy Diagnostics in place of Open Project, then select it. Earlier versions show Copy Diagnostics directly. Compare reported interface and AWDL flag with `awdlctl status` and `route -n get` for the local gateway; confirm no raw log, usernames, IP addresses or hardware identifiers appear. Check with wired and Wi-Fi connections and with the service stopped. No extra recurring collection should occur.
 
 ## v0.3.1 lifecycle acceptance (pending)
 
@@ -89,3 +89,7 @@ The following preview removes the extra accent checkmark and experimentally call
 ### Final v0.3.3 menu direction
 
 On December 15, 2026, the tester supplied a screenshot showing that the experimental `becomeKey()` build displayed blue ON switches. The switches remained visually large, and the tester preferred reconsidering the approach in light of Apple's documented restriction. The experiment is withdrawn: both settings now use ordinary independent checked NSMenuItems, with the same existing detail preference and verified launchd login override. No custom switch views, window callback invocation or accessibility-specific control fallback remain. The previous screenshot documents the experiment only, not the final UI. Final acceptance: toggle each item, reopen the menu and confirm that the checkmark appears/disappears, the mode label follows the preference, and login setting read-back agrees with launchctl. Confirm the daemon remains running. Do not repeat unrelated core tests unless a regression appears.
+
+### Checked menu preview and final diagnostic alternate
+
+On December 15, 2026, the tester installed the checked-menu preview (CI build `a567c5c`) and reported satisfaction with the layout. The screenshots show the combined Start Menu at Login item checked, Automatic mode, Ethernet en9, AWDL UP, the service running, and a successful v0.3.3 diagnostic clipboard report with the expected fields. The login override was reported as not explicitly disabled. This confirms initial installation, the displayed menu and diagnostic output, not independent off/on login verification or future login execution. The final preview uses adjacent NSMenuItem alternate items with Option modifier, leaving Open Project visible normally. Check that holding Option replaces it with Copy Diagnostics, releasing Option restores Open Project, and selecting the alternate copies the existing report. Confirm Open Project still opens the repository. The final alternate interaction remains unverified on a physical Mac. No new listener, timer, background process or diagnostic collection is added.

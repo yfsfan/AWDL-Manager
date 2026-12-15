@@ -4,6 +4,7 @@
 - Combine the two login startup commands into one native checked Start Menu at Login item; retain the existing checked Show Mode in Menu Bar item.
 - Read the actual user launchd override at visible startup and menu opening; verify changes before displaying the new state. Unknown or unrecognized states cannot be toggled.
 - Retain the standard NSMenu interaction and macOS 13+ target. Remove the experimental switch views and direct window callback invocation; no custom controls, focus workaround, added polling timer or resident process.
+- Keep Open Project visible by default; hold Option (⌥) in the open menu to reveal Copy Diagnostics as a native alternate item. Diagnostic content and on-demand collection are unchanged.
 - Add login override parser tests and package checksum verification to CI. Final real-machine menu and login behavior remain unverified.
 
 ## 0.3.2 — public preview

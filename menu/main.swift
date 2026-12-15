@@ -217,8 +217,17 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(hideItem)
         updateLoginDisplay()
         menu.addItem(.separator())
-        add(L("Copy Diagnostics"), #selector(copyDiagnostics))
-        add(L("Open Project"), #selector(openProject))
+        // Adjacent native alternate items share an empty key equivalent.
+        // AppKit reveals the diagnostic action while Option is held.
+        let project = NSMenuItem(title: L("Open Project"), action: #selector(openProject), keyEquivalent: "")
+        project.target = self
+        project.keyEquivalentModifierMask = []
+        menu.addItem(project)
+        let diagnostics = NSMenuItem(title: L("Copy Diagnostics"), action: #selector(copyDiagnostics), keyEquivalent: "")
+        diagnostics.target = self
+        diagnostics.keyEquivalentModifierMask = [.option]
+        diagnostics.isAlternate = true
+        menu.addItem(diagnostics)
         startItem.target = self
         startItem.isHidden = true
         menu.addItem(startItem)

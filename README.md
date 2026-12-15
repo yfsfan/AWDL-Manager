@@ -89,7 +89,7 @@ Use `-` for no wired interfaces. An unknown route does not automatically restore
 
 ## Diagnostics
 
-Use **Copy Diagnostics** in the menu to copy a small, on-demand status report (version, macOS, process architecture, network interface, mode, AWDL state, service state and menu login override). No raw logs, usernames, IP addresses, telemetry, or historical counters are collected. Review the report before sharing. The existing macOS unified log remains available for deeper troubleshooting.
+Open the menu, hold **Option (⌥)** to replace **Open Project** with **Copy Diagnostics**, then select it to copy a small, on-demand status report (version, macOS, process architecture, network interface, mode, AWDL state, service state and menu login override). No raw logs, usernames, IP addresses, telemetry, or historical counters are collected. Review the report before sharing. The existing macOS unified log remains available for deeper troubleshooting.
 
 ## Control and uninstall
 
