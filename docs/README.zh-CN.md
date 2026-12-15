@@ -22,7 +22,7 @@ v0.3.2 已在一台 Apple Silicon Mac 上完成初步安装及图标隐藏实测
 
 **隐藏菜单栏图标（Hide Menu Bar Icon）** 只隐藏图标，后台仍按原模式运行，不改变登录启动设置，无需管理员授权。隐藏偏好随登录启动和覆盖升级保留；隐藏期间暂停菜单状态刷新。再次从“应用程序”或 Spotlight 打开 AWDL Manager 即可恢复图标。若要停止后台服务，请使用“退出 AWDL Manager”。
 
-**Show Mode in Menu Bar（在菜单栏显示模式）**与 **Start Menu at Login（登录时启动菜单）**采用原生开关。登录开关读取并复核当前用户的 launchd 登录设置，不控制后台系统服务；无法确认状态时暂不可操作，不误显示为关闭。VoiceOver 或切换控制启用时采用传统勾选菜单。不新增轮询，保留原设置。截图仍为 v0.3.2；v0.3.3 发布前从 CI 获取。
+**Show Mode in Menu Bar（在菜单栏显示模式）**与 **Start Menu at Login（登录时启动菜单）**均采用原生勾选菜单，打勾表示开启，点击可切换。登录设置读取并复核当前用户的 launchd 登录设置，不控制后台系统服务；无法确认时标记为未知并暂不可操作。不新增轮询，保留原设置。截图仍为 v0.3.2；v0.3.3 发布前从 CI 获取。
 
 ## 安装及升级
 构建目标 macOS 13+，仅一台 Apple Silicon Mac 完成初步实测。安装包未获 Developer ID 签名及苹果公证，可能触发 Gatekeeper 提示。请审查源码，不要关闭 Gatekeeper 或 SIP。

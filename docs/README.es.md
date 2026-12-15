@@ -22,7 +22,7 @@ v0.3.2 ha superado una prueba inicial de instalación y ocultación del icono en
 
 **Ocultar icono de la barra de menús** no cambia el servicio, el modo ni el inicio de sesión y no requiere autorización de administrador. Se conserva la preferencia al iniciar sesión y al actualizar; se pausa la actualización visual. Abre AWDL Manager desde Aplicaciones o Spotlight para mostrar el icono de nuevo. Para detener el servicio, sal de AWDL Manager.
 
-**Show Mode in Menu Bar** y **Start Menu at Login** usan interruptores nativos. El segundo lee y verifica el ajuste de inicio de sesión de launchd del usuario, no el servicio del sistema. Si el estado es desconocido, no se puede operar. Con VoiceOver o Control por botón se usan elementos de menú con marcas. Sin consultas periódicas adicionales; se conservan los ajustes. La captura corresponde a v0.3.2; obtener v0.3.3 desde CI antes de publicar.
+**Show Mode in Menu Bar** y **Start Menu at Login** son elementos nativos de menú con marca de verificación. La marca indica activación; seleccionar el elemento cambia el ajuste. El segundo lee y verifica el ajuste de inicio de sesión de launchd del usuario, no el servicio del sistema. Si el estado es desconocido, no se puede operar. Sin consultas periódicas adicionales; se conservan los ajustes. La captura corresponde a v0.3.2; obtener v0.3.3 desde CI antes de publicar.
 
 ## Instalación y actualización
 Objetivo de compilación macOS 13+, probado inicialmente en un único Mac Apple Silicon. Sin firma Developer ID ni notarización. Revisar el código; no desactivar Gatekeeper ni SIP.

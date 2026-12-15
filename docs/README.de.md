@@ -22,7 +22,7 @@ v0.3.2 wurde auf einem Apple Silicon Mac erfolgreich installiert; das Ausblenden
 
 **Menüleistensymbol ausblenden** lässt Dienst, Modus und Anmeldeeinstellung unverändert; keine Administratorautorisierung erforderlich. Die Einstellung bleibt bei Anmeldestart und Upgrade erhalten; die Anzeigeaktualisierung pausiert. Zum Wiederanzeigen AWDL Manager aus Programme oder Spotlight öffnen. Zum Stoppen des Dienstes AWDL Manager beenden.
 
-**Show Mode in Menu Bar** und **Start Menu at Login** sind native Schalter. Letzterer liest und prüft die launchd-Anmeldeeinstellung des Benutzers, nicht den Systemdienst. Bei unbekanntem Zustand ist er nicht bedienbar. Bei VoiceOver oder Schaltersteuerung werden normale Menü-Häkchen verwendet. Keine zusätzliche Abfrage in Intervallen; Einstellungen bleiben erhalten. Das Bild zeigt v0.3.2; v0.3.3 bis zur Veröffentlichung aus CI beziehen.
+**Show Mode in Menu Bar** und **Start Menu at Login** sind native Menüeinträge mit Häkchen. Ein Häkchen bedeutet aktiviert; durch Auswahl wird die Einstellung umgeschaltet. Letzterer liest und prüft die launchd-Anmeldeeinstellung des Benutzers, nicht den Systemdienst. Bei unbekanntem Zustand ist er nicht bedienbar. Keine zusätzliche periodische Abfrage; Einstellungen bleiben erhalten. Das Bild zeigt v0.3.2; v0.3.3 bis zur Veröffentlichung aus CI beziehen.
 
 ## Installation und Upgrade
 Buildziel macOS 13+, bisher nur auf einem Apple-Silicon-Mac praktisch getestet. Keine Developer-ID-Signatur oder Notarisierung. Quellcode prüfen; Gatekeeper und SIP nicht deaktivieren.
